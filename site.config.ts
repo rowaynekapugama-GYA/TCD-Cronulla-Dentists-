@@ -18,8 +18,11 @@ const DEFAULTS = {
   legalName: 'The Cronulla Dentists', // TODO: full legal entity name + ABN for privacy policy
   domain: 'https://www.thecronulladentists.com.au',
 
-  /** 'pre-opening' → EOI/register CTAs + countdown. 'open' → Book/Call CTAs. */
-  mode: 'pre-opening' as SiteMode,
+  /** 'pre-opening' → EOI/register CTAs + countdown. 'open' → Book/Call CTAs.
+   *  1 Dec 2026: the practice is open, so the site says "Now open" (v2.8.0).
+   *  The live value is Site Settings > Practice status in the dashboard;
+   *  cms/contentFixes.ts applyNowOpen() switched it once. */
+  mode: 'open' as SiteMode,
   /** Partial ISO date while only the month is confirmed, restore the full
    *  YYYY-MM-DD (and openingDateTime, which re-enables the countdown) once the
    *  client locks the exact day. */

@@ -32,7 +32,7 @@ export default function Footer() {
             <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
           </p>
           <p className="footer-sub" style={{ marginTop: '1rem' }}>
-            {isOpen() ? 'Now taking new patients.' : `Opening ${SITE_CONFIG.openingDateLabel}.`}{' '}
+            {isOpen() ? 'Now open and taking new patients.' : `Opening ${SITE_CONFIG.openingDateLabel}.`}{' '}
             <Link href={cta.href}>{cta.label}</Link>
           </p>
           <h3 style={{ marginTop: '1.8rem' }}>Our practices</h3>

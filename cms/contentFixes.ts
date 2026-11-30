@@ -31,6 +31,12 @@
  * v2.6.2 stored (ape/ape-armchair-corner.webp) moves to ape/ape-armchair-corner-1400.webp, once, by the
  * same applyApePhotos(). Nothing else in the dashboard changes: the practice's own dental anxiety copy
  * stays there, it is just not shown on the page (site.config.ts `ape.practiceCopy`).
+ *
+ * 1 Dec 2026 (v2.8.0): the practice is open. applyNowOpen() switches Site Settings > Practice status from
+ * "Before opening" to "Open", once: only while the opening wording still reads November 2026, so a later
+ * deliberate change in the dashboard is left alone. Open mode replaces every "Opening late November"
+ * line with "Now open" wording and turns on the page lines written for open mode. Any page in the
+ * dashboard whose own wording still mentions opening is listed in the build log (nothing is changed).
  */
 import type { Payload } from 'payload';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
@@ -46,6 +52,29 @@ async function applyGtmContainer(payload: Payload, context: Record<string, unkno
   await payload.updateGlobal({ slug: 'site-settings', data: { gtmId: GTM_CONTAINER } as any, depth: 0, overrideAccess: true, context });
   console.log(`[content-fixes] Google Tag Manager container ${GTM_CONTAINER} added to Site Settings`);
   return 1;
+}
+
+async function applyNowOpen(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const settings = (await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as any;
+  if (!settings || settings.mode === 'open') return 0;
+  const label = String(settings.openingDateLabel || '');
+  if (label && !/november 2026/i.test(label)) return 0;
+  await payload.updateGlobal({ slug: 'site-settings', data: { mode: 'open' } as any, depth: 0, overrideAccess: true, context });
+  console.log('[content-fixes] Site Settings > Practice status set to Open ("Now open" wording on the site)');
+  return 1;
+}
+
+/** Report only: page wording in the dashboard that still talks about opening. */
+const OPENING_RE = /\b(late november|opening (soon|in|on|late)|we open (in|on)|doors open|register your interest|founding patients?|before we open|coming soon)\b/i;
+function openingLeftovers(value: any, path: string, out: string[]) {
+  if (typeof value === 'string') {
+    if (OPENING_RE.test(value)) out.push(`${path}: ${value.slice(0, 90)}`);
+  } else if (Array.isArray(value)) value.forEach((v, i) => openingLeftovers(v, `${path}.${i}`, out));
+  else if (value && typeof value === 'object') {
+    // Lines tagged for the pre-opening mode are hidden once the site is open, so they are not reported.
+    if (value.mode === 'pre-opening') return;
+    for (const [k, v] of Object.entries(value)) if (!SKIP_KEYS.has(k)) openingLeftovers(v, `${path}.${k}`, out);
+  }
 }
 
 /** The SEO wording set when the page is renamed. Edits made in the dashboard afterwards are kept. */
@@ -290,7 +319,13 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
   changed += await applyGtmContainer(payload, context);
   changed += await applyLornaAssociate(payload, context);
   changed += await applyApePhotos(payload, context);
+  changed += await applyNowOpen(payload, context);
   const pages = await payload.find({ collection: 'pages', limit: 500, depth: 0, overrideAccess: true });
+  for (const doc of pages.docs as any[]) {
+    const found: string[] = [];
+    openingLeftovers(doc, doc.slug, found);
+    for (const line of found.slice(0, 5)) console.warn(`[content-fixes] check "now open" wording, page "${doc.slug}": ${line}`);
+  }
   for (const doc of pages.docs as any[]) {
     const patch = changedFields(doc);
     if (!Object.keys(patch).length) continue;

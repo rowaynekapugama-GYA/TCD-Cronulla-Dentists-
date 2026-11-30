@@ -41,6 +41,10 @@ export function CtaBand({ text, address = false }: { text?: InlineText; address?
         <h2>
           <Inline text={text} />
         </h2>
+      ) : isOpen() ? (
+        <h2>
+          <span>Now open</span> on Cronulla Street. Book online or give us a call.
+        </h2>
       ) : bookingOpen() ? (
         <h2>
           Opening <span>{SITE_CONFIG.openingDateLabel}</span>. Book online now or give us a call.

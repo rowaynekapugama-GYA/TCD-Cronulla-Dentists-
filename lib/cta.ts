@@ -43,7 +43,7 @@ export function ctaHref() {
 }
 
 export function heroBadge() {
-  return isOpen() ? 'Now taking new patients' : `Opening ${SITE_CONFIG.openingDateLabel}`;
+  return isOpen() ? 'Now open · Taking new patients' : `Opening ${SITE_CONFIG.openingDateLabel}`;
 }
 
 export type BookingLocation = { name: string; address: string; url: string; note: string };

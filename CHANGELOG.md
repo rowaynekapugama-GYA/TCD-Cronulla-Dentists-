@@ -1,5 +1,21 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.8.0 – 1 Dec 2026: Now open
+
+The practice is open, so the site now says "Now open" instead of "Opening late November 2026".
+
+- Practice status switched from "Before opening" to "Open" (site.config.ts default, and once in the
+  dashboard's Site Settings on the next build via cms/contentFixes.ts applyNowOpen()). Open mode was
+  already built in, so this one switch changes the homepage badge and booking card, the footer, the
+  dentists photo caption and the contact page wording, and hides the pre-opening screen-reader line.
+- Booking band on pages that have no band text of their own (Services, Contact, Blog, About and the
+  other general pages) now reads "Now open on Cronulla Street. Book online or give us a call." It
+  previously fell back to "Opening late November 2026. Book online now or give us a call."
+- Homepage badge "Now open · Taking new patients"; footer "Now open and taking new patients."
+- The build log lists any page in the dashboard whose own wording still talks about opening, so it can
+  be tidied in the dashboard. Nothing is changed automatically there.
+- To switch back (not expected): Site Settings > Practice status > Before opening.
+
 ## 2.7.0 – 24 Nov 2026: the APE page identical to the APE website
 
 An update to the existing repo. Dr Lorna Gladwin (23 Nov) asked for the APE page here to match the APE
