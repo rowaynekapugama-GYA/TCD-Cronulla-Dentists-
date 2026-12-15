@@ -10,6 +10,7 @@ import { imageAlt } from '@/lib/image-alt';
 import { CtaButtons, CtaBand } from '@/components/Cta';
 import { I } from '@/components/Icons';
 import { MapEmbed } from '@/components/MapEmbed';
+import { SHOPFRONT_PHOTO, TREATMENT_ROOM_WIDE_PHOTO } from '@/lib/shoot-photos';
 
 export function ProseTemplate({ page }: { page: ProsePage }) {
   const crumbs = [
@@ -83,6 +84,13 @@ function AboutPage({ page, crumbs }: { page: ProsePage; crumbs: { name: string; 
               <span className="photo-caption-sub">{isOpen() ? 'Now open on Cronulla Street' : `Opening ${SITE_CONFIG.openingDateLabel}`}</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Inside the practice: one wide photo (photo shoot, Dec 2026). */}
+      <section className="section section-white photo-band" aria-label="Inside the practice">
+        <div className="photo photo-wide reveal">
+          <Image src={TREATMENT_ROOM_WIDE_PHOTO} alt={imageAlt(TREATMENT_ROOM_WIDE_PHOTO)} fill sizes="(max-width: 1240px) 100vw, 1160px" style={{ objectFit: 'cover' }} />
         </div>
       </section>
 
@@ -275,7 +283,12 @@ function ParkingPage({ page, crumbs }: { page: ProsePage; crumbs: { name: string
               </div>
             ))}
           </div>
-          <MapEmbed />
+          <div className="stack">
+            <div className="photo reveal">
+              <Image src={SHOPFRONT_PHOTO} alt={imageAlt(SHOPFRONT_PHOTO)} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
+            </div>
+            <MapEmbed />
+          </div>
         </div>
       </section>
       <section className="section section-sand">

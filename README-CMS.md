@@ -181,6 +181,21 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
     nothing on the site. `ape.practiceCopy` in `site.config.ts` would put it back on the page.
   - The Services page tile for it is APE's armchair photo (`public/images/tiles/dental-anxiety.jpg`).
 
+## The practice's own photos (v2.9.0, December 2026)
+
+- The site's photos are from the practice's photo shoot. They are in `public/images/practice/` and listed,
+  with their alt text, in `lib/shoot-photos.ts`. The stock photos are gone.
+- The same photos are in the dashboard's Media library (file names start `tcd-practice-`), so the
+  practice can choose any of them on any page: open the page, click the photo, "Choose from library".
+- On the first build after v2.9.0, photo slots stored in the dashboard that still held a stock photo
+  moved to the new photo (`cms/contentFixes.ts` applyShootPhotos). Slots with an uploaded photo were
+  left alone. Later builds change nothing.
+- People in photos: a dentist is shown only where the practice has named them, no non-dentist staff, and
+  nobody is named in alt text unless the photo is named. The homepage team photo names no one.
+- Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists
+  a third dentist, Dr Zoe Smedley, who is not on the website, and Friday 8am to 3pm (the site says 7am).
+- The Anxious Patient Experience page and its photos are separate and unchanged.
+
 ## What the current site and the brief disagreed on (decisions taken)
 
 | Brief asked for | What was done and why |

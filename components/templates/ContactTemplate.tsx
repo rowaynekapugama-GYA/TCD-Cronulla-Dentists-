@@ -11,6 +11,9 @@ import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbSchema } from '@/lib/schema';
 import ContactForm from '@/components/ContactForm';
 import { I } from '@/components/Icons';
+import Image from '@/components/Img';
+import { imageAlt } from '@/lib/image-alt';
+import { STREET_FRONT_WIDE_PHOTO } from '@/lib/shoot-photos';
 
 const crumbs = [
   { name: 'Home', href: '/' },
@@ -36,6 +39,13 @@ export function ContactTemplate({ page }: { page: ContactPage }) {
           </p>
         </div>
       </header>
+
+      {/* The street front, so the practice is easy to recognise on arrival (photo shoot, Dec 2026). */}
+      <section className="section section-white photo-band photo-band-top" aria-label="The practice from Cronulla Street">
+        <div className="photo photo-wide">
+          <Image src={STREET_FRONT_WIDE_PHOTO} alt={imageAlt(STREET_FRONT_WIDE_PHOTO)} fill priority sizes="(max-width: 1240px) 100vw, 1160px" style={{ objectFit: 'cover' }} />
+        </div>
+      </section>
 
       {/* Where we are + hours (config-driven, crawlable) + map */}
       <section className="section section-white" style={{ paddingTop: '2rem' }} aria-labelledby="where">

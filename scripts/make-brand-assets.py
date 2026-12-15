@@ -9,7 +9,6 @@ Inputs
 
 Outputs
     public/images/logo-primary.jpg   trimmed lockup used by the nav + footer
-    public/images/og-default.jpg     1200x630 social share card
     app/favicon.ico                  16/32/48 tooth mark
     app/icon.png                     256px tooth mark
     app/apple-icon.png               512px tooth mark
@@ -38,9 +37,6 @@ CYAN = (38, 184, 219)
 GREY = (74, 88, 102)
 
 # Kept in step with site.config.ts, update here when the site config changes.
-ADDRESS = "13 Cronulla Street, Cronulla NSW 2230"
-OPENING = "Opening late November 2026"  # in 'open' mode use "Now taking new patients"
-HOOKS = "Open until 7pm Mondays  ·  Early appointments from 7am Fridays"
 
 if not os.path.exists(SRC):
     sys.exit(f"{SRC} not found, put the master logo there first.")
@@ -75,32 +71,6 @@ square.resize((16, 16), Image.LANCZOS).save("app/favicon.ico", sizes=[(16, 16), 
 print("app/favicon.ico, app/icon.png, app/apple-icon.png")
 
 # ---- 3. Open Graph card ---------------------------------------------------
-def poppins(weight, size):
-    """Poppins ships as woff2 for the browser; convert on the fly for Pillow."""
-    from fontTools.ttLib import TTFont
-
-    out = f"/tmp/poppins-{weight}.ttf"
-    if not os.path.exists(out):
-        f = TTFont(f"app/fonts/poppins-latin-{weight}-normal.woff2")
-        f.flavor = None
-        f.save(out)
-    return ImageFont.truetype(out, size)
-
-
-og = Image.new("RGB", (1200, 630), (255, 255, 255))
-d = ImageDraw.Draw(og)
-lw = 720
-lg = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
-og.paste(lg, ((1200 - lw) // 2, 150))
-
-
-def centre(text, font, y, fill):
-    d.text(((1200 - d.textlength(text, font=font)) // 2, y), text, font=font, fill=fill)
-
-
-centre(ADDRESS, poppins("600", 34), 396, NAVY)
-centre(OPENING, poppins("500", 27), 448, CYAN)
-centre(HOOKS, poppins("500", 27), 496, GREY)
-d.rectangle([(0, 606), (1200, 630)], fill=CYAN)
-og.save("public/images/og-default.jpg", quality=90, optimize=True)
-print("public/images/og-default.jpg (1200, 630)")
+# Not made here any more. Since v2.9.0 (Dec 2026) public/images/og-default.jpg is a photo of the
+# practice's street front and sign from the photo shoot. The logo card this script used to draw
+# said "Opening late November 2026", so running it would have put that wording back.

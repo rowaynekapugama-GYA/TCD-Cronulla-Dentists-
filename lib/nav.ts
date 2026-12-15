@@ -2,6 +2,7 @@ import { navServicePages, getPage, isLive, allPages, posts, BLOG_ROUTE } from '@
 import type { ServicePage, ServicesHubPage } from '@/content/types';
 import { featureOn } from '@/site.config';
 import { imageAlt } from '@/lib/image-alt';
+import { SHOPFRONT_PHOTO, TREATMENT_ROOM_PHOTO } from '@/lib/shoot-photos';
 import { APE_ROUTE } from '@/lib/ape';
 
 export interface NavLink {
@@ -99,10 +100,10 @@ export function primaryNav(): NavLink[] {
 /** Image cards in the About panel, same treatment as the Services panel. */
 export function aboutFeatured(): FeaturedService[] {
   const cards: FeaturedService[] = [
-    { label: 'The practice', href: '/about/', image: '/images/menu-practice.jpg', alt: imageAlt('/images/menu-practice.jpg') },
+    { label: 'The practice', href: '/about/', image: TREATMENT_ROOM_PHOTO, alt: imageAlt(TREATMENT_ROOM_PHOTO) },
     { label: 'Meet the team', href: '/about/#meet-the-team', image: '/images/dentists.jpg', alt: imageAlt('/images/dentists.jpg') },
     { label: 'The Anxious Patient Experience™', href: APE_ROUTE, image: APE_CARD.image, alt: APE_CARD.alt },
-    { label: 'Parking & getting here', href: '/parking-information/', image: '/images/cronulla-beach.jpg', alt: imageAlt('/images/cronulla-beach.jpg') },
+    { label: 'Parking & getting here', href: '/parking-information/', image: SHOPFRONT_PHOTO, alt: imageAlt(SHOPFRONT_PHOTO) },
   ];
   // Drop anything whose page is gated off.
   return cards.filter((c) => allPages().some((p) => isLive(p.meta) && c.href.split('#')[0] === p.meta.route));

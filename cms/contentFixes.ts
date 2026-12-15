@@ -37,9 +37,23 @@
  * deliberate change in the dashboard is left alone. Open mode replaces every "Opening late November"
  * line with "Now open" wording and turns on the page lines written for open mode. Any page in the
  * dashboard whose own wording still mentions opening is listed in the build log (nothing is changed).
+ *
+ * 15 Dec 2026 (v2.9.0): the practice's own photos (photo shoot) replace the stock photos.
+ * applyShootPhotos() moves every photo slot stored in the dashboard from a retired stock photo to the
+ * shoot photo that took its place (lib/shoot-photos.ts STOCK_TO_SHOOT), with the new photo's alt text,
+ * once. A slot holding a photo uploaded in the dashboard is never touched. The Anxious Patient
+ * Experience photos are not part of it. seedShootMedia() adds the shoot photos to the Media library,
+ * once, so the practice can choose them on any page. Neither runs on a Vercel preview build, which may
+ * share the live site's database: cms/sync.ts shows the new photo for a stock slot when it reads the
+ * content, so a preview looks right without the database changing. To undo after going live:
+ * `push-cronulla-v2.9.0.sh rollback` publishes the previous release with a fix that moves the same
+ * slots back to the stock photos.
  */
 import type { Payload } from 'payload';
+import fs from 'node:fs';
+import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
+import { SHOOT_ALT, STOCK_TO_SHOOT } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
 
@@ -65,7 +79,8 @@ async function applyNowOpen(payload: Payload, context: Record<string, unknown>):
 }
 
 /** Report only: page wording in the dashboard that still talks about opening. */
-const OPENING_RE = /\b(late november|opening (soon|in|on|late)|we open (in|on)|doors open|register your interest|founding patients?|before we open|coming soon)\b/i;
+// "Opening on Cronulla Street ..." is ordinary copy, so opening in/on only counts when a date follows.
+const OPENING_RE = /\b(late november|opening (soon|late)|opening (in|on) (late |early |mid )?(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|we open (in|on)|doors open|register your interest|founding patients?|before we open|coming soon)/i;
 function openingLeftovers(value: any, path: string, out: string[]) {
   if (typeof value === 'string') {
     if (OPENING_RE.test(value)) out.push(`${path}: ${value.slice(0, 90)}`);
@@ -269,6 +284,91 @@ async function applyApePhotos(payload: Payload, context: Record<string, unknown>
   return changed;
 }
 
+/* ---- 15 Dec 2026 (v2.9.0): the practice's own photos replace the stock photos ---- */
+
+/** Swap stock photos for shoot photos anywhere in a document; returns the same object when nothing changed. */
+function shootPhotos(value: any, notes: string[], where: string): any {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const out = value.map((v, i) => {
+      const r = shootPhotos(v, notes, `${where}.${i}`);
+      if (r !== v) changed = true;
+      return r;
+    });
+    return changed ? out : value;
+  }
+  if (!value || typeof value !== 'object') return value;
+  // A photo slot is { upload, path, alt }.
+  if (typeof value.path === 'string' && STOCK_TO_SHOOT[value.path]) {
+    if (hasUpload(value)) {
+      notes.push(`${where}: a photo uploaded in the dashboard, left as it is`);
+      return value;
+    }
+    const next = STOCK_TO_SHOOT[value.path];
+    return { ...value, upload: null, path: next, alt: SHOOT_ALT[next] };
+  }
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    const r = SKIP_KEYS.has(k) ? v : shootPhotos(v, notes, `${where}.${k}`);
+    if (r !== v) changed = true;
+    out[k] = r;
+  }
+  return changed ? out : value;
+}
+
+async function applyShootPhotos(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  let changed = 0;
+  const notes: string[] = [];
+  const pages = await payload.find({ collection: 'pages', limit: 500, depth: 0, overrideAccess: true });
+  for (const doc of pages.docs as any[]) {
+    const patch: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(doc)) {
+      if (SKIP_KEYS.has(k)) continue;
+      const r = shootPhotos(v, notes, `pages/${doc.slug}.${k}`);
+      if (r !== v) patch[k] = r;
+    }
+    if (!Object.keys(patch).length) continue;
+    await payload.update({ collection: 'pages', id: doc.id, data: { ...patch, _status: 'published' } as any, depth: 0, overrideAccess: true, context });
+    console.log(`[content-fixes] practice photo now used on "${doc.slug}" (${Object.keys(patch).join(', ')})`);
+    changed++;
+  }
+  if (notes.length) console.log(`[content-fixes] photo slots kept as the dashboard has them:\n  ${notes.join('\n  ')}`);
+  return changed;
+}
+
+/** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
+const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
+
+/**
+ * Add the shoot photos to the Media library, once. Skipped when any of them is already there, so photos
+ * the practice removes from the library are not put back. Tiles are left out (same photos as their
+ * pages) and so is the gated emergency page photo. Never fails the build: a storage problem is logged.
+ */
+async function seedShootMedia(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  // On Vercel the library lives in Blob storage; without the token an upload would land on the build
+  // machine's disk and vanish, leaving broken library entries.
+  if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) return 0;
+  const existing = await payload.find({ collection: 'media', limit: 1, depth: 0, overrideAccess: true, where: { filename: { like: SHOOT_MEDIA_PREFIX } } });
+  if (existing.totalDocs) return 0;
+  let added = 0;
+  for (const [src, alt] of Object.entries(SHOOT_ALT)) {
+    if (src.includes('/tiles/') || src.includes('emergency')) continue;
+    const file = path.join(process.cwd(), 'public', src);
+    if (!fs.existsSync(file)) continue;
+    try {
+      const data = fs.readFileSync(file);
+      const name = SHOOT_MEDIA_PREFIX + path.basename(src).replace(/-cronulla(?=\.webp$)/, '');
+      await payload.create({ collection: 'media', data: { alt } as any, file: { data, mimetype: 'image/webp', name, size: data.length }, overrideAccess: true, context });
+      added++;
+    } catch (e) {
+      console.warn(`[content-fixes] Media library: could not add ${path.basename(src)}: ${(e as Error).message}`);
+    }
+  }
+  if (added) console.log(`[content-fixes] ${added} practice photos added to the Media library`);
+  return added;
+}
+
 /** Sentence-level removals; everything else in each sentence is kept word for word. */
 const NIB_RULES: Rule[] = [
   [/We are an nib preferred provider\.\s*We also use HICAPS/gi, 'We use HICAPS'],
@@ -320,6 +420,19 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
   changed += await applyLornaAssociate(payload, context);
   changed += await applyApePhotos(payload, context);
   changed += await applyNowOpen(payload, context);
+  // A Vercel preview build may read the same database as the live site. The live site (still the previous
+  // release until this one is promoted) does not have the new photo files, so the photo slots only move,
+  // and the library only fills, on a production build or a local one. The preview still shows the new
+  // photos: cms/sync.ts maps a retired stock photo to its replacement when the content is read.
+  if (process.env.VERCEL_ENV === 'preview') {
+    console.log('[content-fixes] preview build: dashboard photo slots and the Media library are left as they are until this release is live');
+  } else {
+    changed += await applyShootPhotos(payload, context);
+    changed += await seedShootMedia(payload, context).catch((e) => {
+      console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
+      return 0;
+    });
+  }
   const pages = await payload.find({ collection: 'pages', limit: 500, depth: 0, overrideAccess: true });
   for (const doc of pages.docs as any[]) {
     const found: string[] = [];

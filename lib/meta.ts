@@ -3,12 +3,15 @@ import type { PageMeta } from '@/content/types';
 import { resolvedMeta, canonical } from '@/lib/content';
 import { SITE_CONFIG } from '@/site.config';
 
-/** Share card generated from the client's logo, see scripts/make-brand-assets.py. */
+/**
+ * Default share image: the practice's street front and sign (photo shoot, Dec 2026). It replaced the
+ * logo card from scripts/make-brand-assets.py, which still said "Opening late November 2026".
+ */
 export const OG_IMAGE = {
   url: '/images/og-default.jpg',
   width: 1200,
   height: 630,
-  alt: `${SITE_CONFIG.name}, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.suburb}`,
+  alt: `${SITE_CONFIG.name} street front and sign, ${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.suburb}`,
 };
 
 /**

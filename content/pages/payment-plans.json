@@ -157,8 +157,8 @@
   "closingCta": "**To arrange an appointment, call us on {{phone}}.**",
   "category": "other",
   "image": {
-    "src": "/images/services/payment-plans.jpg",
-    "alt": "Payment Plans at The Cronulla Dentists"
+    "src": "/images/practice/services/payment-plans.webp",
+    "alt": "Bay windows and front doors of The Cronulla Dentists on Cronulla Street"
   },
   "gatedText": {
     "hook": "Need to spread the cost of treatment? A payment plan option is available for larger treatment plans.",

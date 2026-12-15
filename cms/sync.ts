@@ -12,6 +12,7 @@
  */
 import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServicePage, ServicesHubPage, ContactPage } from '@/content/types';
 import { IMAGE_ALT } from '@/lib/image-alt';
+import { HERO_PHOTO, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
 
 type Row = { value: string };
@@ -74,6 +75,11 @@ function imageToDoc(src?: string, alt?: string) {
 function imageFromDoc(d: ImageDoc): { src: string; alt: string } | undefined {
   if (!d) return undefined;
   const up = mediaUrl(d.upload);
+  // A slot that still names a retired stock photo shows the practice photo that replaced it (v2.9.0),
+  // whether or not cms/contentFixes.ts has moved the slot in the database yet. It does not on a Vercel
+  // preview build, so a preview shows the new photos without touching what the live site reads.
+  const moved = !up && d.path ? STOCK_TO_SHOOT[d.path] : undefined;
+  if (moved) return { src: moved, alt: IMAGE_ALT[moved] || '' };
   const src = up || d.path || '';
   if (!src) return undefined;
   const upAlt = d.upload && typeof d.upload === 'object' ? d.upload.alt : undefined;
@@ -111,7 +117,7 @@ function cardFromDoc(d: any): Card {
 const cardsToDoc = (cs?: Card[], tileImage?: (href?: string) => string | undefined) => (cs || []).map((c) => cardToDoc(c, tileImage));
 const cardsFromDoc = (ds?: any[]) => (ds || []).map(cardFromDoc);
 
-const tilePath = (href?: string) => (href ? `/images/tiles/${href.replace(/\//g, '')}.jpg` : undefined);
+const tilePath = (href?: string) => (href ? tilePhoto(href) : undefined);
 
 // ---------------------------------------------------------------- pages
 export function toDoc(page: Page): Record<string, unknown> {
@@ -169,8 +175,8 @@ export function toDoc(page: Page): Record<string, unknown> {
       iconBlocks: cardsToDoc(page.iconBlocks),
       paymentBand: { h2: page.paymentBand.h2, lines: rows(page.paymentBand.lines), logo: page.paymentBand.logo },
       note: { h2: page.note.h2, h3: page.note.h3, paragraphs: rows(page.note.paragraphs), signoff: page.note.signoff },
-      heroImage: imageToDoc(page.heroImage?.src || '/images/cronulla-beach.jpg', page.heroImage?.alt),
-      welcomeImage: imageToDoc(page.welcomeImage?.src || '/images/welcome.jpg', page.welcomeImage?.alt || 'Aerial view of Cronulla Beach and the Cronulla peninsula, a short walk from the practice on Cronulla Street'),
+      heroImage: imageToDoc(page.heroImage?.src || HERO_PHOTO, page.heroImage?.alt),
+      welcomeImage: imageToDoc(page.welcomeImage?.src || STREET_FRONT_PHOTO, page.welcomeImage?.alt),
       dentistsImage: imageToDoc(page.dentistsImage?.src || '/images/dentists.jpg', page.dentistsImage?.alt),
     });
   } else if (page.kind === 'hub') {
@@ -291,13 +297,12 @@ function overrideImage(d: ImageDoc): { src: string; alt: string } | undefined {
   const isUpload = d.upload && typeof d.upload === 'object';
   if (isUpload) return img;
   if (!d.alt || !d.path) return undefined;
+  if (STOCK_TO_SHOOT[d.path]) return undefined; // a retired stock photo: the template's own (new) photo applies
   const builtIn = IMAGE_ALT[d.path] ?? BUILT_IN_ALT[d.path];
   return d.alt === builtIn ? undefined : img;
 }
 /** Built-in alts for photos the templates hard-code but the brief's alt map does not cover. */
-const BUILT_IN_ALT: Record<string, string> = {
-  '/images/welcome.jpg': 'Aerial view of Cronulla Beach and the Cronulla peninsula, a short walk from the practice on Cronulla Street',
-};
+const BUILT_IN_ALT: Record<string, string> = {};
 
 // ---------------------------------------------------------------- site settings
 export function settingsToDoc(cfg: any): Record<string, unknown> {

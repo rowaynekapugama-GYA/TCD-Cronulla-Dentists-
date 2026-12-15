@@ -9,10 +9,10 @@ import Countdown from '@/components/Countdown';
 import EoiForm from '@/components/EoiForm';
 import { CtaButtons, CtaBand } from '@/components/Cta';
 import { I, type IconName } from '@/components/Icons';
-import ProviderCards from '@/components/ProviderCards';
 import { providerCards } from '@/lib/providers';
 import { img } from '@/lib/img';
 import { imageAlt } from '@/lib/image-alt';
+import { HERO_PHOTO, STREET_FRONT_PHOTO, HALLWAY_WIDE_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 
 /** Resolve a gated card to itself, its fallback, or nothing. */
 function resolveCard(c: Card): Card | null {
@@ -20,7 +20,6 @@ function resolveCard(c: Card): Card | null {
   return c.fallback ?? null;
 }
 
-const PILLAR_ICONS: IconName[] = ['pause', 'eye', 'question', 'clock'];
 const CATEGORY_ICONS: Record<string, IconName> = {
   'General Dentistry': 'tooth',
   'Children’s Dentistry': 'child',
@@ -37,7 +36,9 @@ export function HomeTemplate({ page }: { page: HomePage }) {
 
   return (
     <>
-      {/* BLOCK 1: hero slider (+ countdown & opening pill in pre-opening mode) */}
+      {/* BLOCK 1: hero. Slider and the practice hooks on the left; the team photo (photo shoot,
+          Dec 2026) on the right, with the booking card along its lower edge. The card carries the
+          one pair of Book online / Call buttons for this block. */}
       <header className="home-hero" id="top">
         <div className="hero-left">
           <span className="pill">
@@ -45,16 +46,7 @@ export function HomeTemplate({ page }: { page: HomePage }) {
             {heroBadge()}
           </span>
           <HeroSlider slides={slides}>
-            <div className="hero-photo">
-              <Image src={page.heroImage?.src || '/images/cronulla-beach.jpg'} alt={page.heroImage?.alt ?? imageAlt('/images/cronulla-beach.jpg')} width={2400} height={1350} priority />
-              <span className="hero-photo-tag">{fullAddress()}</span>
-            </div>
             {!open && <Countdown iso={SITE_CONFIG.openingDateTime} />}
-            {open && (
-              <div style={{ marginBottom: '2rem' }}>
-                <CtaButtons />
-              </div>
-            )}
             <div className="hero-marks">
               <div className="hero-mark">
                 <I name="clock" />
@@ -71,33 +63,40 @@ export function HomeTemplate({ page }: { page: HomePage }) {
             </div>
           </HeroSlider>
         </div>
-        <div className="glass-card" id="eoi">
-          {open ? (
-            <div>
-              <span className="card-tag">Now open</span>
-              <h2>Book an appointment</h2>
-              <p>
-                {SITE_CONFIG.hooks.lateMonday}. {SITE_CONFIG.hooks.earlyFriday}. Nervous patients are always welcome. We take time to explain your options clearly.
-              </p>
-              <CtaButtons />
-            </div>
-          ) : bookingOpen() ? (
-            <div>
-              <span className="card-tag">Opening {SITE_CONFIG.openingDateLabel}</span>
-              <h2>Book your first visit</h2>
-              <p>
-                You can already book for our first weeks. {SITE_CONFIG.hooks.lateMonday}. {SITE_CONFIG.hooks.earlyFriday}. Nervous patients are always welcome.
-              </p>
-              <CtaButtons />
-            </div>
-          ) : (
-            <EoiForm compact openingLabel={openingWhen().replace(' 2026', '')} />
-          )}
+        <div className="hero-right">
+          <figure className="hero-figure">
+            <Image src={page.heroImage?.src || HERO_PHOTO} alt={page.heroImage?.alt ?? imageAlt(HERO_PHOTO)} fill priority sizes="(max-width: 1060px) 100vw, 56vw" style={{ objectFit: 'cover' }} />
+            <figcaption className="hero-photo-tag">{fullAddress()}</figcaption>
+          </figure>
+          <div className="hero-card" id="eoi">
+            {open ? (
+              <div className="hero-card-row">
+                <span className="card-tag">Now open</span>
+                <h2>Book an appointment</h2>
+                <p>
+                  {SITE_CONFIG.hooks.lateMonday}. {SITE_CONFIG.hooks.earlyFriday}. Nervous patients are always welcome. We take time to explain your options clearly.
+                </p>
+                <CtaButtons />
+              </div>
+            ) : bookingOpen() ? (
+              <div className="hero-card-row">
+                <span className="card-tag">Opening {SITE_CONFIG.openingDateLabel}</span>
+                <h2>Book your first visit</h2>
+                <p>
+                  You can already book for our first weeks. {SITE_CONFIG.hooks.lateMonday}. {SITE_CONFIG.hooks.earlyFriday}. Nervous patients are always welcome.
+                </p>
+                <CtaButtons />
+              </div>
+            ) : (
+              <EoiForm compact openingLabel={openingWhen().replace(' 2026', '')} />
+            )}
+          </div>
         </div>
       </header>
 
-      {/* BLOCK 2: payment provider strip (text-styled, no fake logos) */}
-      <ProviderCards />
+      {/* BLOCK 2: payment and partner strip, once (it used to appear as cards here and again as a
+          strip above the footer). */}
+      <PartnerStrip />
 
       {/* BLOCK 3 + 4: H1, positioning, four pillars */}
       <section className="section section-white" aria-labelledby="h1">
@@ -112,10 +111,10 @@ export function HomeTemplate({ page }: { page: HomePage }) {
         </div>
         <div className="grid grid-4">
           {page.pillars.map((c, i) => (
-            <div key={c.title} className="card lift reveal">
-              <div className="card-icon">
-                <I name={PILLAR_ICONS[i]} />
-              </div>
+            <div key={c.title} className="card card-plain reveal">
+              <span className="card-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <h3>{c.title}</h3>
               <p>
                 <Inline text={c.text} />
@@ -146,7 +145,7 @@ export function HomeTemplate({ page }: { page: HomePage }) {
             <CtaButtons />
           </div>
           <div className="photo reveal">
-            <Image src={page.welcomeImage?.src || '/images/welcome.jpg'} alt={page.welcomeImage?.alt ?? 'Aerial view of Cronulla Beach and the Cronulla peninsula, a short walk from the practice on Cronulla Street'} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
+            <Image src={page.welcomeImage?.src || STREET_FRONT_PHOTO} alt={page.welcomeImage?.alt ?? imageAlt(STREET_FRONT_PHOTO)} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
           </div>
         </div>
       </section>
@@ -186,16 +185,25 @@ export function HomeTemplate({ page }: { page: HomePage }) {
         </div>
         <div className="grid grid-3">
           {page.treatments.tiles.map((t) => (
-            <Link key={t.title} href={t.href || '/services/'} className="photo photo-tile reveal">
-              <Image src={t.image?.src || `/images/tiles/${slug(t.href)}.jpg`} alt={t.image?.alt ?? imageAlt(`/images/tiles/${slug(t.href)}.jpg`)} fill sizes="(max-width: 640px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
-              <div className="photo-caption">
-                <span className="photo-caption-label">{t.title}</span>
-                <span className="photo-caption-sub" style={{ textTransform: 'none', letterSpacing: 0, fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)', fontWeight: 400 }}>
+            <Link key={t.title} href={t.href || '/services/'} className="photo-tile reveal">
+              <span className="photo-tile-media">
+                <Image src={t.image?.src || tilePhoto(t.href)} alt={t.image?.alt ?? imageAlt(tilePhoto(t.href))} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw" style={{ objectFit: 'cover' }} />
+              </span>
+              <span className="photo-tile-body">
+                <span className="photo-tile-title">{t.title}</span>
+                <span className="photo-tile-text">
                   <Inline text={t.text} />
                 </span>
-              </div>
+              </span>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Inside the practice: one wide photo, no extra wording (photo shoot, Dec 2026). */}
+      <section className="section section-white photo-band" aria-label="Inside the practice">
+        <div className="photo photo-wide reveal">
+          <Image src={HALLWAY_WIDE_PHOTO} alt={imageAlt(HALLWAY_WIDE_PHOTO)} fill sizes="(max-width: 1240px) 100vw, 1160px" style={{ objectFit: 'cover' }} />
         </div>
       </section>
 
@@ -281,30 +289,35 @@ export function HomeTemplate({ page }: { page: HomePage }) {
         </div>
       </section>
 
-      {/* BLOCK 13: partner strip: same logos as the cards above, at strip scale. */}
-      <div className="providers provider-strip" aria-label="Partners">
-        {providerCards().map((p) =>
-          p.logo ? (
-            <span key={p.name} className="provider-strip-logo">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img(p.logo)} alt={p.alt} loading="lazy" decoding="async" />
-            </span>
-          ) : (
-            <span key={p.name} className="provider">
-              {p.name}
-              <small>{p.tagline}</small>
-            </span>
-          ),
-        )}
-        <a className="provider" href={SITE_CONFIG.sister.url + SITE_CONFIG.sister.utm} target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
-          {SITE_CONFIG.sister.name}
-          <small>Sister practice</small>
-        </a>
-      </div>
       <p className="sr-only">
         <Link href={cta.href}>{cta.label}</Link>
       </p>
     </>
+  );
+}
+
+/** DentiCare, HICAPS and the sister practice in one quiet row under the hero. */
+function PartnerStrip() {
+  return (
+    <div className="providers provider-strip" aria-label="Payment options and our sister practice">
+      {providerCards().map((p) =>
+        p.logo ? (
+          <span key={p.name} className="provider-strip-logo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img(p.logo)} alt={p.alt} loading="lazy" decoding="async" />
+          </span>
+        ) : (
+          <span key={p.name} className="provider">
+            {p.name}
+            <small>{p.tagline}</small>
+          </span>
+        ),
+      )}
+      <a className="provider" href={SITE_CONFIG.sister.url + SITE_CONFIG.sister.utm} target="_blank" rel="noopener" style={{ textDecoration: 'none' }}>
+        {SITE_CONFIG.sister.name}
+        <small>Sister practice</small>
+      </a>
+    </div>
   );
 }
 
@@ -323,9 +336,6 @@ function spanLast(h: string) {
       {w.slice(0, -1).join(' ')} <span>{w[w.length - 1]}</span>
     </>
   );
-}
-function slug(href = '') {
-  return href.replace(/\//g, '');
 }
 
 /** Headings the copy doc stores in capitals read in title case on the page (as designed). */

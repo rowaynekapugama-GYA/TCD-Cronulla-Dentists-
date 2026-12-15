@@ -1,5 +1,72 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.9.0 – 15 Dec 2026: the practice's own photos, new banner, a cleaner look
+
+An update to the existing repo. The practice had a photo shoot (Canon R5, December 2026). Rowayne
+(15 Dec): replace the stock images with the actual images including the banner, use building shots
+through the site, and make the site cleaner. Goes to a preview branch first, then main once approved.
+
+Photos
+- Every stock photo is replaced by a photo from the shoot (public/images/practice/, WebP, cropped for its
+  slot, encoded once, no camera or location data). lib/shoot-photos.ts lists each photo, its alt text and
+  the stock photo it replaced.
+- Homepage banner: the team outside the practice (file 4285, Rowayne's choice), alt "The Cronulla
+  Dentists team outside the practice". Nobody is named in it: one of the three people is not confirmed.
+- Building shots: the street front on the homepage welcome section and the Contact page, the sign and
+  entrance on Parking, the hallway on the homepage, a treatment room on About, and the street front and
+  sign as the default share image (og-default.jpg, which still said "Opening late November 2026").
+- Service pages, their tiles and the Services menu show the practice: treatment rooms, instruments, the
+  X-ray unit, the hallway, the living green wall. Each photo is used on at most two pages, with a
+  different crop each time. Menu cards reuse the photo of the page they open.
+- Kept: the dentists' own portraits (dentists.jpg, team-ram.jpg, team-lorna.jpg) and every Anxious
+  Patient Experience photo (public/images/ape/, tiles/dental-anxiety.jpg). /dental-anxiety/ is unchanged.
+- Held back, not on the site: photos showing reception staff, an unnamed clinician, or a person walking
+  the hallway; three more team photos with the unconfirmed third person; and the front door photo, whose
+  decal shows a dentist name and Friday hours that differ from the site.
+- Deleted: public/images/cronulla-beach.jpg, welcome.jpg, menu-practice.jpg, team.jpg (unused), all of
+  public/images/services/ and public/images/tiles/ except tiles/dental-anxiety.jpg, the stock masters in
+  assets-source/, and components/ProviderCards.tsx (see Design).
+
+Design (same brand, fonts, wording, page addresses, menu and booking flow)
+- Homepage hero: the slides and practice hooks on the left, the team photo on the right, the booking card
+  along the photo's lower edge. No overlay on the photo. The repeated Book online and Call pair in the
+  hero is now one pair, in the card. On phones the photo comes first.
+- One spacing scale for every section (--sp-y, --sp-x), wider side margins on desktop, shorter lines of
+  body text, body text one weight heavier (Inter 400, was 300).
+- One photo treatment: 20px corners, 4:3 or a wide band, one soft shadow. Treatment tiles show the whole
+  photo with their words beneath it, where the words used to cover half the photo.
+- One button shape (pill). Primary buttons are cyan with navy text (white on cyan failed AA contrast).
+- Flat colour where there were gradients, glass blur and glow shadows: page headers, the navy band, cards,
+  the booking card, the contact form card. The pulsing dot on the badge is still.
+- Small cyan labels use a deeper cyan (--cyan-ink) so they pass AA on white and on every tint. "Closed"
+  in the hours lists, the footer's small print and the partner strip are darker (or lighter on navy) for
+  the same reason. Headline accents keep the brand cyan, which is below AA on white, as on the live site.
+- Text over a photo sits on a shade behind the words only (the address on the phone banner, the About
+  dentists caption). Both measure above 4.5:1 at every width; the About caption shade was strengthened
+  because its two-line version at 320px fell to 3.2:1.
+- The four homepage promises are numbered 01 to 04 without icon tiles.
+- DentiCare, HICAPS and the sister practice appear once, in a strip under the hero. They used to appear
+  as two cards there and again as a strip above the footer.
+
+Dashboard
+- cms/contentFixes.ts applyShootPhotos(): on the next build, every photo slot stored in the dashboard
+  that still holds a stock photo moves to the photo that replaced it, with its alt text, once. A slot
+  with a photo uploaded in the dashboard is never touched. A second build changes nothing.
+- seedShootMedia(): adds 28 practice photos to the Media library, once (file names start tcd-practice-).
+- A Vercel preview build (VERCEL_ENV=preview) changes nothing in the database: cms/sync.ts shows the new
+  photo wherever a slot still holds a stock path, so the preview looks right while the live site keeps
+  reading the same data.
+- Fixed: the dashboard's Media Library screen (/admin/media) was missing from the repo. .gitignore had
+  `media` without a leading slash, which is meant for the local uploads folder but also matched the
+  screen's own folder, so its page file was never committed and the sidebar link led to a 404. The page
+  file is back and .gitignore now says `/media` and `/out`. Photo slots on pages were not affected.
+- No database migration.
+- Undo: `push-cronulla-v2.9.0.sh rollback` publishes v2.8.1, which is v2.8.0 plus a fix that moves the
+  same slots back to the stock photos. Library photos stay.
+
+Not changed: all wording, SEO titles and descriptions, URLs, hours (Friday 7am to 3pm), the team list,
+GTM and GA4, the APE banner dates, NIB (still off).
+
 ## 2.8.0 – 1 Dec 2026: Now open
 
 The practice is open, so the site now says "Now open" instead of "Opening late November 2026".

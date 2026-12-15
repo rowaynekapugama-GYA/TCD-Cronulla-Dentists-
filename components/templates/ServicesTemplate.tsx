@@ -1,4 +1,5 @@
 import Image from '@/components/Img';
+import { tilePhoto } from '@/lib/shoot-photos';
 import Link from 'next/link';
 import type { ServicesHubPage, Card } from '@/content/types';
 import { featureOn } from '@/site.config';
@@ -71,12 +72,16 @@ export function ServicesTemplate({ page }: { page: ServicesHubPage }) {
       <section className="section section-white" style={{ paddingTop: '3rem' }} aria-label="Featured services">
         <div className="grid grid-3">
           {featured.map((f) => (
-            <Link key={f.title} href={f.href || '/services/'} className="photo photo-tile reveal">
-              <Image src={f.image?.src || `/images/tiles/${(f.href || '').replace(/\//g, '')}.jpg`} alt={f.image?.alt ?? imageAlt(`/images/tiles/${(f.href || '').replace(/\//g, '')}.jpg`)} fill sizes="(max-width: 640px) 100vw, 33vw" style={{ objectFit: 'cover' }} />
-              <div className="photo-caption">
-                <span className="photo-caption-label">{f.title}</span>
-                <span className="photo-caption-sub">Read more</span>
-              </div>
+            <Link key={f.title} href={f.href || '/services/'} className="photo-tile reveal">
+              <span className="photo-tile-media">
+                <Image src={f.image?.src || tilePhoto(f.href)} alt={f.image?.alt ?? imageAlt(tilePhoto(f.href))} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw" style={{ objectFit: 'cover' }} />
+              </span>
+              <span className="photo-tile-body">
+                <span className="photo-tile-title">{f.title}</span>
+                <span className="text-link">
+                  Read more <I name="arrow" />
+                </span>
+              </span>
             </Link>
           ))}
         </div>
