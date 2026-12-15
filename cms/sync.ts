@@ -12,7 +12,7 @@
  */
 import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServicePage, ServicesHubPage, ContactPage } from '@/content/types';
 import { IMAGE_ALT } from '@/lib/image-alt';
-import { HERO_PHOTO, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, tilePhoto } from '@/lib/shoot-photos';
+import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
 
 type Row = { value: string };
@@ -80,6 +80,10 @@ function imageFromDoc(d: ImageDoc): { src: string; alt: string } | undefined {
   // preview build, so a preview shows the new photos without touching what the live site reads.
   const moved = !up && d.path ? STOCK_TO_SHOOT[d.path] : undefined;
   if (moved) return { src: moved, alt: IMAGE_ALT[moved] || '' };
+  // v2.9.1, the other way: a treatment page slot that v2.9.0 moved to a practice photo shows its treatment
+  // photo again, unless the practice has since changed the slot's alt text (then it is theirs and stays).
+  const back = !up && d.path && (!d.alt || d.alt === IMAGE_ALT[d.path]) ? SHOOT_TO_STOCK[d.path] : undefined;
+  if (back) return { src: back, alt: IMAGE_ALT[back] || '' };
   const src = up || d.path || '';
   if (!src) return undefined;
   const upAlt = d.upload && typeof d.upload === 'object' ? d.upload.alt : undefined;

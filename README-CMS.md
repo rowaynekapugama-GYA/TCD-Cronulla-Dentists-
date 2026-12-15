@@ -183,13 +183,19 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
 
 ## The practice's own photos (v2.9.0, December 2026)
 
-- The site's photos are from the practice's photo shoot. They are in `public/images/practice/` and listed,
-  with their alt text, in `lib/shoot-photos.ts`. The stock photos are gone.
+- The site's photos are from the practice's photo shoot, except on sixteen treatment pages and six of
+  their tiles, which show a treatment photo (stock) again since v2.9.1: a photo of the X-ray unit or the
+  plant wall beside a treatment name looked unrelated. The practice photos are in
+  `public/images/practice/`; the treatment photos are in `public/images/services/` and
+  `public/images/tiles/`. `lib/shoot-photos.ts` lists both, with their alt text.
 - The same photos are in the dashboard's Media library (file names start `tcd-practice-`), so the
   practice can choose any of them on any page: open the page, click the photo, "Choose from library".
 - On the first build after v2.9.0, photo slots stored in the dashboard that still held a stock photo
   moved to the new photo (`cms/contentFixes.ts` applyShootPhotos). Slots with an uploaded photo were
   left alone. Later builds change nothing.
+- On the first build after v2.9.1, the treatment page slots move back to their treatment photo
+  (`cms/contentFixes.ts` restoreTreatmentPhotos), only where the slot is exactly as v2.9.0 left it. A
+  slot the practice changed is left alone.
 - People in photos: a dentist is shown only where the practice has named them, no non-dentist staff, and
   nobody is named in alt text unless the photo is named. The homepage team photo names no one.
 - Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists

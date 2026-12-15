@@ -1,4 +1,4 @@
-import { SHOOT_ALT } from './shoot-photos';
+import { RESTORED_ALT, SHOOT_ALT } from './shoot-photos';
 
 /**
  * Image alt text, the single source for every image that is rendered in more
@@ -11,6 +11,8 @@ import { SHOOT_ALT } from './shoot-photos';
  */
 export const IMAGE_ALT: Record<string, string> = {
   ...SHOOT_ALT,
+  // v2.9.1: the treatment photos that are back on sixteen service pages and six tiles.
+  ...RESTORED_ALT,
 
   // The Anxious Patient Experience page tile: APE's armchair photo and the APE site's alt text (v2.6.2).
   '/images/tiles/dental-anxiety.jpg': 'A soft cream armchair beside a small wooden table with a white vase of olive branches and a lit candle, in warm afternoon light',

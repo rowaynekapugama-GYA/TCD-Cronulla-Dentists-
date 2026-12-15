@@ -1,5 +1,50 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.9.1 – 15 Dec 2026: treatment photos back on the treatment pages and tiles
+
+An update to the existing repo, on top of v2.9.0 (which is live). Rowayne asked for the stock photos to
+be replaced by the shoot photos and for building shots through the site. He did not ask for treatment
+pages to show unrelated photos: v2.9.0 put the X-ray unit on Root Canal Therapy, the plant wall on
+Cosmetic Dentistry, handpieces on Periodontal Treatment, and so on.
+
+Photos
+- Sixteen treatment pages show their v2.8.0 treatment photo and alt text again: root canal therapy,
+  wisdom teeth removal, crowns and bridges, cosmetic dentistry, veneers, teeth whitening, periodontal
+  treatment, gum disease treatment, gingivitis, tooth coloured fillings, restorative dentistry, dentures,
+  mouth and night guards, dental implants, anti-snoring and sleep apnoea, hygiene treatments. Files are
+  back at public/images/services/<page>.jpg, same names and paths as before.
+- Their six tiles (homepage and Services page) are back too: root canal therapy, wisdom teeth removal,
+  crowns and bridges, cosmetic dentistry, periodontal treatment, tooth coloured fillings
+  (public/images/tiles/<page>.jpg).
+- Kept from v2.9.0: the practice's treatment-room photos on General dentistry, Children's dentistry and
+  Kids gap-free dentistry and their tiles; the banner; the building shots on Home, Contact, Parking,
+  About, Finances and Payment plans; the hallway and treatment-room bands; the share image; the design;
+  the Media Library screen.
+- Not put back: the emergency dentist page and tile. Their v2.8.0 image is a placeholder card, not a
+  photo, and the page is switched off (site.config emergency: false). They keep the practice photo.
+- One alt text is not the v2.8.0 wording: the cosmetic dentistry tile read "Lady smiling after a
+  cosmetic surgery in Cronulla", which says a stock model had treatment. It now reads "Cosmetic
+  Dentistry in Cronulla", the same as the page photo.
+- The practice photos that were on those pages stay in public/images/practice/ and in the Media
+  library, so the practice can still choose them.
+- For GYA to review later: four of the restored stock photos show a smiling person on a treatment page
+  (teeth whitening, dentures, cosmetic dentistry, wisdom teeth removal). Rowayne approved putting them
+  back on 15 Dec 2026.
+
+Dashboard
+- cms/contentFixes.ts restoreTreatmentPhotos(): v2.9.0's update has already moved these slots to
+  practice photos on the live database, so the next production build moves them back, once, and only
+  where a slot is exactly as v2.9.0 left it (no uploaded photo, and the alt text v2.9.0 wrote). A slot
+  the practice has changed is listed in the build log and left alone. A second build changes nothing.
+- applyShootPhotos() no longer includes those pages, so a database v2.9.0 never touched keeps them on
+  their treatment photos.
+- A Vercel preview build still changes nothing in the database; cms/sync.ts shows the treatment photo
+  for those slots when it reads the content.
+- Undo: `push-cronulla-v2.9.1.sh rollback` publishes v2.9.0 again. Its own update moves the same slots
+  forward to the practice photos on the next build.
+
+Not changed: layout, wording, the tile design, SEO, URLs, hours, the team list, the APE page.
+
 ## 2.9.0 – 15 Dec 2026: the practice's own photos, new banner, a cleaner look
 
 An update to the existing repo. The practice had a photo shoot (Canon R5, December 2026). Rowayne

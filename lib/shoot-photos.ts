@@ -10,6 +10,14 @@
  * STOCK_TO_SHOOT maps each retired stock photo to the photo that took its slot. cms/contentFixes.ts
  * uses it to move photo slots stored in the dashboard, once, and only where the slot still held the
  * stock photo. The Anxious Patient Experience photos (public/images/ape/) are not part of this.
+ *
+ * v2.9.1 (15 Dec 2026): sixteen treatment pages, and the six of them that have a tile, show their
+ * treatment photo again (public/images/services/ and public/images/tiles/, as in v2.8.0). A photo of
+ * the X-ray unit or the plant wall beside a treatment name looked unrelated. Those pages are listed in
+ * RESTORED_SLUGS. They are no longer in STOCK_TO_SHOOT; SHOOT_TO_STOCK is the way back for a slot that
+ * v2.9.0 had already moved, and RESTORED_ALT holds the treatment photos' alt text. The practice photos
+ * that were on those pages stay in public/images/practice/ and in the Media library, so the practice
+ * can still choose them and a slot whose wording the practice changed keeps working.
  */
 const P = '/images/practice';
 
@@ -52,6 +60,46 @@ const TILE_SLUGS = [
   'emergency-dentist-cronulla',
 ];
 
+/** v2.9.1: treatment pages that show their treatment photo again, with that photo's alt text. */
+const RESTORED_PAGE_ALT: Record<string, string> = {
+  'root-canal-therapy-cronulla': 'Root Canal Therapy at The Cronulla Dentists',
+  'wisdom-teeth-removal-cronulla': 'Wisdom Teeth Removal at The Cronulla Dentists',
+  'dental-crowns-bridges-cronulla': 'Crowns & Bridges in Cronulla',
+  'cosmetic-dentistry-cronulla': 'Cosmetic Dentistry in Cronulla',
+  'dental-veneers-cronulla': 'Dental Veneers at The Cronulla Dentists',
+  'teeth-whitening-cronulla': 'Teeth Whitening in Cronulla',
+  'periodontal-treatment-cronulla': 'Periodontal Treatment at The Cronulla Dentists',
+  'gum-disease-treatment-cronulla': 'Gum Disease Treatment at The Cronulla Dentists',
+  'gingivitis-cronulla': 'Gingivitis at The Cronulla Dentists',
+  'tooth-coloured-fillings-cronulla': 'Tooth Coloured Fillings at The Cronulla Dentists',
+  'restorative-dentistry-cronulla': 'Restorative Dentistry at The Cronulla Dentists',
+  'dentures-cronulla': 'Dentures at The Cronulla Dentists',
+  'mouth-night-guards-cronulla': 'Mouth & Night Guards at The Cronulla Dentists',
+  'dental-implants-cronulla': 'Dental implants to replace missing tooth roots and support artificial teeth',
+  'anti-snoring-sleep-apnoea-cronulla': 'Anti-Snoring & Sleep Apnoea at The Cronulla Dentists',
+  'hygiene-treatments-cronulla': 'Hygiene Treatments at The Cronulla Dentists',
+};
+/** The six of them with a tile. The tile wording is the v2.8.0 wording, except the cosmetic tile: its
+ *  old alt said the person pictured had had cosmetic surgery, which a stock photo cannot claim. */
+const RESTORED_TILE_ALT: Record<string, string> = {
+  'root-canal-therapy-cronulla': 'Root Canal Therapy in Cronulla',
+  'wisdom-teeth-removal-cronulla': 'Wisdom Teeth Removal in Cronulla',
+  'dental-crowns-bridges-cronulla': 'Crowns & Bridges in Cronulla',
+  'cosmetic-dentistry-cronulla': 'Cosmetic Dentistry in Cronulla',
+  'periodontal-treatment-cronulla': 'Periodontal Treatment in Cronulla',
+  'tooth-coloured-fillings-cronulla': 'Tooth Coloured Fillings in Cronulla',
+};
+export const RESTORED_SLUGS = Object.keys(RESTORED_PAGE_ALT);
+const isRestored = (slug: string) => slug in RESTORED_PAGE_ALT;
+/** Tiles that still show a practice photo. */
+const SHOOT_TILE_SLUGS = TILE_SLUGS.filter((slug) => !isRestored(slug));
+
+/** Restored treatment photo -> its alt text. */
+export const RESTORED_ALT: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(RESTORED_PAGE_ALT).map(([slug, alt]) => [`/images/services/${slug}.jpg`, alt])),
+  ...Object.fromEntries(Object.entries(RESTORED_TILE_ALT).map(([slug, alt]) => [`/images/tiles/${slug}.jpg`, alt])),
+};
+
 export const HERO_PHOTO = `${P}/team-outside-the-practice.webp`;
 export const STREET_FRONT_PHOTO = `${P}/street-front.webp`;
 export const STREET_FRONT_WIDE_PHOTO = `${P}/street-front-wide.webp`;
@@ -60,7 +108,7 @@ export const HALLWAY_WIDE_PHOTO = `${P}/hallway-wide.webp`;
 export const TREATMENT_ROOM_PHOTO = `${P}/treatment-room.webp`;
 export const TREATMENT_ROOM_WIDE_PHOTO = `${P}/treatment-room-wide.webp`;
 
-/** Every shoot photo on the site and its alt text. */
+/** Every shoot photo and its alt text, including the ones v2.9.1 took off the treatment pages. */
 export const SHOOT_ALT: Record<string, string> = {
   [HERO_PHOTO]: 'The Cronulla Dentists team outside the practice',
   [STREET_FRONT_PHOTO]: 'The Cronulla Dentists street front at 13 Cronulla Street, Cronulla',
@@ -77,12 +125,22 @@ export const SHOOT_ALT: Record<string, string> = {
 export const STOCK_TO_SHOOT: Record<string, string> = {
   '/images/cronulla-beach.jpg': HERO_PHOTO,
   '/images/welcome.jpg': STREET_FRONT_PHOTO,
-  ...Object.fromEntries(Object.keys(SERVICE_ALT).map((slug) => [`/images/services/${slug}.jpg`, `${P}/services/${slug}.webp`])),
-  ...Object.fromEntries(TILE_SLUGS.map((slug) => [`/images/tiles/${slug}.jpg`, `${P}/tiles/${slug}.webp`])),
+  ...Object.fromEntries(
+    Object.keys(SERVICE_ALT)
+      .filter((slug) => !isRestored(slug))
+      .map((slug) => [`/images/services/${slug}.jpg`, `${P}/services/${slug}.webp`]),
+  ),
+  ...Object.fromEntries(SHOOT_TILE_SLUGS.map((slug) => [`/images/tiles/${slug}.jpg`, `${P}/tiles/${slug}.webp`])),
+};
+
+/** v2.9.1: the practice photo v2.9.0 put on a treatment page or tile -> the treatment photo that is back. */
+export const SHOOT_TO_STOCK: Record<string, string> = {
+  ...Object.fromEntries(RESTORED_SLUGS.map((slug) => [`${P}/services/${slug}.webp`, `/images/services/${slug}.jpg`])),
+  ...Object.fromEntries(Object.keys(RESTORED_TILE_ALT).map((slug) => [`${P}/tiles/${slug}.webp`, `/images/tiles/${slug}.jpg`])),
 };
 
 /** Tile photo for a service link such as "/root-canal-therapy-cronulla/". The APE tile keeps APE's own photo. */
 export function tilePhoto(href = ''): string {
   const slug = href.replace(/\//g, '');
-  return TILE_SLUGS.includes(slug) ? `${P}/tiles/${slug}.webp` : `/images/tiles/${slug}.jpg`;
+  return SHOOT_TILE_SLUGS.includes(slug) ? `${P}/tiles/${slug}.webp` : `/images/tiles/${slug}.jpg`;
 }

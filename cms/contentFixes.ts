@@ -48,12 +48,21 @@
  * content, so a preview looks right without the database changing. To undo after going live:
  * `push-cronulla-v2.9.0.sh rollback` publishes the previous release with a fix that moves the same
  * slots back to the stock photos.
+ *
+ * 15 Dec 2026 (v2.9.1): sixteen treatment pages and six tiles show their treatment photo again.
+ * v2.9.0 is live, so its update has already moved those slots to practice photos.
+ * restoreTreatmentPhotos() moves them back (lib/shoot-photos.ts SHOOT_TO_STOCK), with the treatment
+ * photo's alt text, once, and only where the slot is exactly as v2.9.0 left it: no uploaded photo, and
+ * the alt text v2.9.0 wrote. A slot the practice has changed is listed in the build log and left alone.
+ * On a database v2.9.0 never touched there is nothing to move: applyShootPhotos() no longer includes
+ * those pages. To undo: `push-cronulla-v2.9.1.sh rollback` publishes v2.9.0 again, whose own update
+ * moves the same slots forward to the practice photos.
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
-import { SHOOT_ALT, STOCK_TO_SHOOT } from '../lib/shoot-photos';
+import { RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
 
@@ -337,6 +346,62 @@ async function applyShootPhotos(payload: Payload, context: Record<string, unknow
   return changed;
 }
 
+/* ---- 15 Dec 2026 (v2.9.1): treatment photos back on sixteen service pages and six tiles ---- */
+
+/** Swap the v2.9.0 practice photo for the treatment photo wherever a slot is exactly as v2.9.0 left it. */
+function treatmentPhotos(value: any, notes: string[], where: string): any {
+  if (Array.isArray(value)) {
+    let changed = false;
+    const out = value.map((v, i) => {
+      const r = treatmentPhotos(v, notes, `${where}.${i}`);
+      if (r !== v) changed = true;
+      return r;
+    });
+    return changed ? out : value;
+  }
+  if (!value || typeof value !== 'object') return value;
+  if (typeof value.path === 'string' && SHOOT_TO_STOCK[value.path]) {
+    if (hasUpload(value)) {
+      notes.push(`${where}: a photo uploaded in the dashboard, left as it is`);
+      return value;
+    }
+    if (value.alt && value.alt !== SHOOT_ALT[value.path]) {
+      notes.push(`${where}: alt text changed in the dashboard, so the practice photo stays`);
+      return value;
+    }
+    const back = SHOOT_TO_STOCK[value.path];
+    return { ...value, upload: null, path: back, alt: RESTORED_ALT[back] };
+  }
+  let changed = false;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    const r = SKIP_KEYS.has(k) ? v : treatmentPhotos(v, notes, `${where}.${k}`);
+    if (r !== v) changed = true;
+    out[k] = r;
+  }
+  return changed ? out : value;
+}
+
+async function restoreTreatmentPhotos(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  let changed = 0;
+  const notes: string[] = [];
+  const pages = await payload.find({ collection: 'pages', limit: 500, depth: 0, overrideAccess: true });
+  for (const doc of pages.docs as any[]) {
+    const patch: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(doc)) {
+      if (SKIP_KEYS.has(k)) continue;
+      const r = treatmentPhotos(v, notes, `pages/${doc.slug}.${k}`);
+      if (r !== v) patch[k] = r;
+    }
+    if (!Object.keys(patch).length) continue;
+    await payload.update({ collection: 'pages', id: doc.id, data: { ...patch, _status: 'published' } as any, depth: 0, overrideAccess: true, context });
+    console.log(`[content-fixes] treatment photo back on "${doc.slug}" (${Object.keys(patch).join(', ')})`);
+    changed++;
+  }
+  if (notes.length) console.log(`[content-fixes] treatment photo slots kept as the dashboard has them:\n  ${notes.join('\n  ')}`);
+  return changed;
+}
+
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
 const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
 
@@ -428,6 +493,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
     console.log('[content-fixes] preview build: dashboard photo slots and the Media library are left as they are until this release is live');
   } else {
     changed += await applyShootPhotos(payload, context);
+    changed += await restoreTreatmentPhotos(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;
