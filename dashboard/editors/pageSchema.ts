@@ -108,7 +108,7 @@ export function layoutFor(doc: { kind: string; slug: string }): EditorLayout {
           {
             key: 'note',
             label: 'A note from the dentists',
-            fields: [{ type: 'group', name: 'note', fields: [t('h2', 'Heading'), t('h3', 'Sub-heading'), { type: 'stringList', name: 'paragraphs', label: 'Paragraphs', itemLabel: 'Paragraph' }, t('signoff', 'Sign-off')] }, { type: 'image', name: 'dentistsImage', label: 'Photo of the dentists', builtInAlt: 'Dr Ram Nathwani and Dr Lorna Gladwin' }],
+            fields: [{ type: 'group', name: 'note', fields: [t('h2', 'Heading'), t('h3', 'Sub-heading'), { type: 'stringList', name: 'paragraphs', label: 'Paragraphs', itemLabel: 'Paragraph' }, t('signoff', 'Sign-off')] }, { type: 'image', name: 'dentistsImage', label: 'Photo beside the note', builtInAlt: 'The Cronulla Dentists team at the front door of the practice, under the sign' }],
           },
         ],
         after: [],

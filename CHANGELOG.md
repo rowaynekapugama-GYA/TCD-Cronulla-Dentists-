@@ -1,5 +1,47 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.9.2 – 15 Dec 2026: every Services menu photo matches its service, and three team and practice photos
+
+An update to the existing repo, on top of v2.9.1 (live since the evening of 15 Dec). Three more requests
+from Rowayne on 15 Dec:
+
+1. "The menu images are all irrelevant with its services, revert back to the old photos", and "change
+   the children's dentistry and the practice photos as well".
+   - General dentistry, Children's dentistry and Kids gap-free dentistry show their v2.8.0 photo and
+     alt text again, and so do the General and Children's tiles (Services page). With the sixteen pages
+     and six tiles in 2.9.1, that is every service page: nineteen pages and eight tiles. Files are back
+     at public/images/services/<page>.jpg and public/images/tiles/<page>.jpg.
+   - Still on a practice photo: Finances (hallway), Payment plans (front windows) and the emergency
+     dentist page, which is switched off and whose old image was a placeholder card.
+2. "Replace image here with this photo": the homepage section "Why We Opened in Cronulla" shows the team
+   at the front door, under the sign (shoot photo THECRONULLADENTISTS4265,
+   public/images/practice/team-at-the-front-door.webp). It replaced the two dentists' portraits in that
+   section only. The About page keeps the portraits, because its caption names the two dentists.
+3. "Photos here on the menu change as well": in the About menu, "The practice" shows a treatment room
+   with the practice logo on the screen (MAA_1025, menu-the-practice.webp) and "Meet the team" shows
+   the team photo (THECRONULLADENTISTS4285, menu-meet-the-team.webp).
+
+New photos are WebP, cropped 4:3 from the originals, with no camera or location data. Nobody is named in
+the two team photos: both show the same third team member as the banner, who the practice has not
+confirmed yet. Alt text: "The Cronulla Dentists team at the front door of the practice, under the sign",
+"The Cronulla Dentists team outside the practice", "A treatment room at The Cronulla Dentists, with the
+practice logo on the screen".
+
+Dashboard
+- restoreTreatmentPhotos() (2.9.1) now covers the three extra pages and two extra tiles: their slots
+  move back to the service photo on the next production build, once, only where a slot is exactly as
+  v2.9.0 left it.
+- applyHomeTeamPhoto(): the home page's note photo slot moves to the front door photo, once, only while
+  it still holds the portraits with their original alt text and no uploaded photo.
+- A preview build changes nothing in the dashboard and still shows the new photos.
+- The practice photos that came off the service pages stay in public/images/practice/ and in the Media
+  library.
+- Undo: `push-cronulla-v2.9.2.sh rollback` publishes the release that was live before, with a fix that
+  moves the home page note photo slot back to the portraits. That release's own update moves the
+  service page slots forward again.
+
+Not changed: layout, wording, the tile design, SEO, URLs, hours, the team list, the APE page.
+
 ## 2.9.1 – 15 Dec 2026: treatment photos back on the treatment pages and tiles
 
 An update to the existing repo, on top of v2.9.0 (which is live). Rowayne asked for the stock photos to

@@ -11,8 +11,8 @@
  * uses it to move photo slots stored in the dashboard, once, and only where the slot still held the
  * stock photo. The Anxious Patient Experience photos (public/images/ape/) are not part of this.
  *
- * v2.9.1 (15 Dec 2026): sixteen treatment pages, and the six of them that have a tile, show their
- * treatment photo again (public/images/services/ and public/images/tiles/, as in v2.8.0). A photo of
+ * v2.9.1 and v2.9.2 (15 Dec 2026): nineteen service pages, and the eight of them that have a tile, show
+ * their own service photo again (public/images/services/ and public/images/tiles/, as in v2.8.0). A photo of
  * the X-ray unit or the plant wall beside a treatment name looked unrelated. Those pages are listed in
  * RESTORED_SLUGS. They are no longer in STOCK_TO_SHOOT; SHOOT_TO_STOCK is the way back for a slot that
  * v2.9.0 had already moved, and RESTORED_ALT holds the treatment photos' alt text. The practice photos
@@ -60,7 +60,7 @@ const TILE_SLUGS = [
   'emergency-dentist-cronulla',
 ];
 
-/** v2.9.1: treatment pages that show their treatment photo again, with that photo's alt text. */
+/** v2.9.1 and v2.9.2: service pages that show their own service photo again, with that photo's alt text. */
 const RESTORED_PAGE_ALT: Record<string, string> = {
   'root-canal-therapy-cronulla': 'Root Canal Therapy at The Cronulla Dentists',
   'wisdom-teeth-removal-cronulla': 'Wisdom Teeth Removal at The Cronulla Dentists',
@@ -78,8 +78,12 @@ const RESTORED_PAGE_ALT: Record<string, string> = {
   'dental-implants-cronulla': 'Dental implants to replace missing tooth roots and support artificial teeth',
   'anti-snoring-sleep-apnoea-cronulla': 'Anti-Snoring & Sleep Apnoea at The Cronulla Dentists',
   'hygiene-treatments-cronulla': 'Hygiene Treatments at The Cronulla Dentists',
+  // v2.9.2: the three general pages too, so every page in the Services menu shows a photo about its service.
+  'general-dentistry-cronulla': 'General Dentistry in Cronulla',
+  'childrens-dentistry-cronulla': 'Child smiling at Cronulla Dentist',
+  'kids-gap-free-dentistry-cronulla': 'Kids’ Gap Free Dentistry at The Cronulla Dentists',
 };
-/** The six of them with a tile. The tile wording is the v2.8.0 wording, except the cosmetic tile: its
+/** The eight of them with a tile. The tile wording is the v2.8.0 wording, except the cosmetic tile: its
  *  old alt said the person pictured had had cosmetic surgery, which a stock photo cannot claim. */
 const RESTORED_TILE_ALT: Record<string, string> = {
   'root-canal-therapy-cronulla': 'Root Canal Therapy in Cronulla',
@@ -88,6 +92,8 @@ const RESTORED_TILE_ALT: Record<string, string> = {
   'cosmetic-dentistry-cronulla': 'Cosmetic Dentistry in Cronulla',
   'periodontal-treatment-cronulla': 'Periodontal Treatment in Cronulla',
   'tooth-coloured-fillings-cronulla': 'Tooth Coloured Fillings in Cronulla',
+  'general-dentistry-cronulla': 'Check-ups, Cleans and Everyday Dental Care',
+  'childrens-dentistry-cronulla': 'Children’s Dentistry in Cronulla',
 };
 export const RESTORED_SLUGS = Object.keys(RESTORED_PAGE_ALT);
 const isRestored = (slug: string) => slug in RESTORED_PAGE_ALT;
@@ -107,6 +113,13 @@ export const SHOPFRONT_PHOTO = `${P}/shopfront.webp`;
 export const HALLWAY_WIDE_PHOTO = `${P}/hallway-wide.webp`;
 export const TREATMENT_ROOM_PHOTO = `${P}/treatment-room.webp`;
 export const TREATMENT_ROOM_WIDE_PHOTO = `${P}/treatment-room-wide.webp`;
+/** v2.9.2: the team at the front door, beside "Why We Opened in Cronulla" on the homepage (file 4265). */
+export const TEAM_FRONT_DOOR_PHOTO = `${P}/team-at-the-front-door.webp`;
+/** The two-portrait photo that slot showed before, still used on the About page. */
+export const DENTISTS_PHOTO = '/images/dentists.jpg';
+/** v2.9.2: About menu cards. "The practice" is a treatment room (file MAA_1025), "Meet the team" the team photo (file 4285). */
+export const PRACTICE_CARD_PHOTO = `${P}/menu-the-practice.webp`;
+export const TEAM_CARD_PHOTO = `${P}/menu-meet-the-team.webp`;
 
 /** Every shoot photo and its alt text, including the ones v2.9.1 took off the treatment pages. */
 export const SHOOT_ALT: Record<string, string> = {
@@ -117,6 +130,9 @@ export const SHOOT_ALT: Record<string, string> = {
   [HALLWAY_WIDE_PHOTO]: 'Timber-lined hallway and glass-walled treatment rooms inside The Cronulla Dentists',
   [TREATMENT_ROOM_PHOTO]: 'A treatment room inside The Cronulla Dentists',
   [TREATMENT_ROOM_WIDE_PHOTO]: 'A treatment room at The Cronulla Dentists with the practice logo on screen',
+  [TEAM_FRONT_DOOR_PHOTO]: 'The Cronulla Dentists team at the front door of the practice, under the sign',
+  [PRACTICE_CARD_PHOTO]: 'A treatment room at The Cronulla Dentists, with the practice logo on the screen',
+  [TEAM_CARD_PHOTO]: 'The Cronulla Dentists team outside the practice',
   ...Object.fromEntries(Object.entries(SERVICE_ALT).map(([slug, alt]) => [`${P}/services/${slug}.webp`, alt])),
   ...Object.fromEntries(TILE_SLUGS.map((slug) => [`${P}/tiles/${slug}.webp`, SERVICE_ALT[slug]])),
 };

@@ -12,7 +12,7 @@
  */
 import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServicePage, ServicesHubPage, ContactPage } from '@/content/types';
 import { IMAGE_ALT } from '@/lib/image-alt';
-import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, tilePhoto } from '@/lib/shoot-photos';
+import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
 
 type Row = { value: string };
@@ -181,7 +181,7 @@ export function toDoc(page: Page): Record<string, unknown> {
       note: { h2: page.note.h2, h3: page.note.h3, paragraphs: rows(page.note.paragraphs), signoff: page.note.signoff },
       heroImage: imageToDoc(page.heroImage?.src || HERO_PHOTO, page.heroImage?.alt),
       welcomeImage: imageToDoc(page.welcomeImage?.src || STREET_FRONT_PHOTO, page.welcomeImage?.alt),
-      dentistsImage: imageToDoc(page.dentistsImage?.src || '/images/dentists.jpg', page.dentistsImage?.alt),
+      dentistsImage: imageToDoc(page.dentistsImage?.src || TEAM_FRONT_DOOR_PHOTO, page.dentistsImage?.alt),
     });
   } else if (page.kind === 'hub') {
     Object.assign(doc, {

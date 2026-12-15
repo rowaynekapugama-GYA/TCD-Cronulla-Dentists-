@@ -11,7 +11,7 @@ import { RESTORED_ALT, SHOOT_ALT } from './shoot-photos';
  */
 export const IMAGE_ALT: Record<string, string> = {
   ...SHOOT_ALT,
-  // v2.9.1: the treatment photos that are back on sixteen service pages and six tiles.
+  // v2.9.1 and v2.9.2: the service photos that are back on nineteen service pages and eight tiles.
   ...RESTORED_ALT,
 
   // The Anxious Patient Experience page tile: APE's armchair photo and the APE site's alt text (v2.6.2).

@@ -49,7 +49,8 @@
  * `push-cronulla-v2.9.0.sh rollback` publishes the previous release with a fix that moves the same
  * slots back to the stock photos.
  *
- * 15 Dec 2026 (v2.9.1): sixteen treatment pages and six tiles show their treatment photo again.
+ * 15 Dec 2026 (v2.9.1, extended in v2.9.2): nineteen service pages and eight tiles show their own
+ * service photo again (v2.9.1 did sixteen pages and six tiles; v2.9.2 added the three general pages).
  * v2.9.0 is live, so its update has already moved those slots to practice photos.
  * restoreTreatmentPhotos() moves them back (lib/shoot-photos.ts SHOOT_TO_STOCK), with the treatment
  * photo's alt text, once, and only where the slot is exactly as v2.9.0 left it: no uploaded photo, and
@@ -57,12 +58,19 @@
  * On a database v2.9.0 never touched there is nothing to move: applyShootPhotos() no longer includes
  * those pages. To undo: `push-cronulla-v2.9.1.sh rollback` publishes v2.9.0 again, whose own update
  * moves the same slots forward to the practice photos.
+ *
+ * 15 Dec 2026 (v2.9.2): the homepage section "Why We Opened in Cronulla" shows the team at the front
+ * door (shoot photo 4265) where it showed the two dentists' portraits. applyHomeTeamPhoto() moves that
+ * one slot on the home page, once, and only while it still holds the portraits photo with its original
+ * alt text and no uploaded photo. The About page keeps the portraits: its caption names the two
+ * dentists. To undo: `push-cronulla-v2.9.2.sh rollback` publishes the previous release with a fix that
+ * moves the slot back.
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
-import { RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT } from '../lib/shoot-photos';
+import { DENTISTS_PHOTO, RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
 
@@ -346,7 +354,7 @@ async function applyShootPhotos(payload: Payload, context: Record<string, unknow
   return changed;
 }
 
-/* ---- 15 Dec 2026 (v2.9.1): treatment photos back on sixteen service pages and six tiles ---- */
+/* ---- 15 Dec 2026 (v2.9.1 and v2.9.2): service photos back on nineteen service pages and eight tiles ---- */
 
 /** Swap the v2.9.0 practice photo for the treatment photo wherever a slot is exactly as v2.9.0 left it. */
 function treatmentPhotos(value: any, notes: string[], where: string): any {
@@ -400,6 +408,30 @@ async function restoreTreatmentPhotos(payload: Payload, context: Record<string, 
   }
   if (notes.length) console.log(`[content-fixes] treatment photo slots kept as the dashboard has them:\n  ${notes.join('\n  ')}`);
   return changed;
+}
+
+/* ---- 15 Dec 2026 (v2.9.2): the team at the front door beside "Why We Opened in Cronulla" (homepage) ---- */
+
+/** The portraits photo's built-in alt text; a slot with any other alt text has been edited in the dashboard. */
+const DENTISTS_ALT = 'Dr Ram Nathwani and Dr Lorna Gladwin';
+
+async function applyHomeTeamPhoto(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const found = await payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0, overrideAccess: true });
+  const doc = found.docs[0] as any;
+  const slot = doc?.dentistsImage;
+  if (!doc || !slot || slot.path !== DENTISTS_PHOTO) return 0;
+  if (hasUpload(slot)) {
+    console.log('[content-fixes] home page note photo: a photo uploaded in the dashboard, left as it is');
+    return 0;
+  }
+  if (slot.alt && slot.alt !== DENTISTS_ALT) {
+    console.log('[content-fixes] home page note photo: alt text changed in the dashboard, left as it is');
+    return 0;
+  }
+  const next = { ...slot, upload: null, path: TEAM_FRONT_DOOR_PHOTO, alt: SHOOT_ALT[TEAM_FRONT_DOOR_PHOTO] };
+  await payload.update({ collection: 'pages', id: doc.id, data: { dentistsImage: next, _status: 'published' } as any, depth: 0, overrideAccess: true, context });
+  console.log('[content-fixes] home page note photo is now the team at the front door');
+  return 1;
 }
 
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
@@ -494,6 +526,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
   } else {
     changed += await applyShootPhotos(payload, context);
     changed += await restoreTreatmentPhotos(payload, context);
+    changed += await applyHomeTeamPhoto(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;

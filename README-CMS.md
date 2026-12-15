@@ -183,8 +183,8 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
 
 ## The practice's own photos (v2.9.0, December 2026)
 
-- The site's photos are from the practice's photo shoot, except on sixteen treatment pages and six of
-  their tiles, which show a treatment photo (stock) again since v2.9.1: a photo of the X-ray unit or the
+- The site's photos are from the practice's photo shoot, except on the nineteen service pages and eight
+  of their tiles, which show a photo about the service (stock) again since v2.9.1 and v2.9.2: a photo of the X-ray unit or the
   plant wall beside a treatment name looked unrelated. The practice photos are in
   `public/images/practice/`; the treatment photos are in `public/images/services/` and
   `public/images/tiles/`. `lib/shoot-photos.ts` lists both, with their alt text.

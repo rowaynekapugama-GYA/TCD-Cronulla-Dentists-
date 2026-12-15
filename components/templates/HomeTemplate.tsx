@@ -12,7 +12,7 @@ import { I, type IconName } from '@/components/Icons';
 import { providerCards } from '@/lib/providers';
 import { img } from '@/lib/img';
 import { imageAlt } from '@/lib/image-alt';
-import { HERO_PHOTO, STREET_FRONT_PHOTO, HALLWAY_WIDE_PHOTO, tilePhoto } from '@/lib/shoot-photos';
+import { HERO_PHOTO, STREET_FRONT_PHOTO, HALLWAY_WIDE_PHOTO, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 
 /** Resolve a gated card to itself, its fallback, or nothing. */
 function resolveCard(c: Card): Card | null {
@@ -267,7 +267,7 @@ export function HomeTemplate({ page }: { page: HomePage }) {
       <section className="section section-white" aria-labelledby="note">
         <div className="split">
           <div className="photo reveal">
-            <Image src={page.dentistsImage?.src || '/images/dentists.jpg'} alt={page.dentistsImage?.alt ?? imageAlt('/images/dentists.jpg')} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
+            <Image src={page.dentistsImage?.src || TEAM_FRONT_DOOR_PHOTO} alt={page.dentistsImage?.alt ?? imageAlt(TEAM_FRONT_DOOR_PHOTO)} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
           </div>
           <div>
             <span className="kicker">{page.note.h3}</span>
