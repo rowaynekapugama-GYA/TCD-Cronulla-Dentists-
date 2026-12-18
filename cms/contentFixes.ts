@@ -65,11 +65,17 @@
  * alt text and no uploaded photo. The About page keeps the portraits: its caption names the two
  * dentists. To undo: `push-cronulla-v2.9.2.sh rollback` publishes the previous release with a fix that
  * moves the slot back.
+ *
+ * 16 Dec 2026 (v2.10.1): Aliya Bell, Oral Health Therapist, joins Meet the team. applyTeamAdditions()
+ * creates her Team record from lib/team-updates.ts, once: only when the Team collection has no record
+ * with her key. Nothing else in the collection is read or changed. Not on a preview build; a preview
+ * shows her from the repo (cms/sync.ts).
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
+import { additionToDoc, missingAdditions } from './sync';
 import { DENTISTS_PHOTO, RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
@@ -434,6 +440,19 @@ async function applyHomeTeamPhoto(payload: Payload, context: Record<string, unkn
   return 1;
 }
 
+/* ---- 16 Dec 2026 (v2.10.1): team members added since launch get their Team record ---- */
+
+async function applyTeamAdditions(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const team = await payload.find({ collection: 'team', limit: 100, depth: 0, overrideAccess: true });
+  let changed = 0;
+  for (const member of missingAdditions(team.docs as any[])) {
+    await payload.create({ collection: 'team', data: additionToDoc(member) as any, depth: 0, overrideAccess: true, context });
+    console.log(`[content-fixes] ${member.fullName} added to the Team collection`);
+    changed++;
+  }
+  return changed;
+}
+
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
 const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
 
@@ -527,6 +546,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
     changed += await applyShootPhotos(payload, context);
     changed += await restoreTreatmentPhotos(payload, context);
     changed += await applyHomeTeamPhoto(payload, context);
+    changed += await applyTeamAdditions(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;

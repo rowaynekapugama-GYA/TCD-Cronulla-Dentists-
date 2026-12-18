@@ -2,6 +2,7 @@ import Image from '@/components/Img';
 import Link from 'next/link';
 import type { ProsePage, Section } from '@/content/types';
 import { SITE_CONFIG, fullAddress, isOpen } from '@/site.config';
+import { teamPhotoAlt } from '@/lib/team-updates';
 import { Inline, Nodes, Sections, slugify } from '@/components/Inline';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { JsonLd } from '@/components/JsonLd';
@@ -171,23 +172,28 @@ function AboutPage({ page, crumbs }: { page: ProsePage; crumbs: { name: string; 
 
 function TeamSection({ section }: { section: Section }) {
   /**
-   * Two sources, same output. Once the dashboard has bios (Team collection,
-   * pulled into SITE_CONFIG.team at build time) the cards come from there, so
-   * reception can edit, reorder or hide a practitioner. Until then, the About
-   * page copy is used: a **Name** paragraph followed by bio paragraphs.
+   * The cards come from SITE_CONFIG.team: the dashboard's Team collection, pulled at build time, or
+   * the list in site.config.ts when there is no database. Each bio comes from the team record. When a
+   * record has no bio, the About page copy is used instead: a **Name** paragraph followed by bio
+   * paragraphs. A team member with neither still gets a card (photo, name and role).
    */
-  const fromConfig = SITE_CONFIG.team.filter((t) => !t.hidden && t.bio && t.bio.length);
-  const members: { name: string; bio: string[] }[] = fromConfig.length
-    ? fromConfig.map((t) => ({ name: t.fullName, bio: t.bio }))
-    : [];
-  if (!members.length) {
-    for (const n of section.nodes) {
-      if (n.type !== 'p') continue;
-      const m = n.text.match(/^\*\*(.+)\*\*$/);
-      if (m) members.push({ name: m[1], bio: [] });
-      else members[members.length - 1]?.bio.push(n.text);
-    }
+  const copy: { name: string; bio: string[] }[] = [];
+  for (const n of section.nodes) {
+    if (n.type !== 'p') continue;
+    const m = n.text.match(/^\*\*(.+)\*\*$/);
+    if (m) copy.push({ name: m[1], bio: [] });
+    else copy[copy.length - 1]?.bio.push(n.text);
   }
+  const members = SITE_CONFIG.team
+    .filter((t) => !t.hidden)
+    .map((t) => ({
+      id: t.id,
+      name: t.fullName,
+      title: t.title || 'Dentist',
+      image: t.image || '/images/placeholder-team.jpg',
+      alt: teamPhotoAlt(t, SITE_CONFIG.name),
+      bio: t.bio && t.bio.length ? t.bio : copy.find((c) => c.name.includes(t.shortName))?.bio || [],
+    }));
   return (
     <section className="section section-white" id={slugify(section.heading)} aria-labelledby="team-heading">
       <div className="section-head">
@@ -197,16 +203,15 @@ function TeamSection({ section }: { section: Section }) {
         </h2>
       </div>
       <div className="team-grid">
-        {members.map((m) => {
-          const cfg = SITE_CONFIG.team.find((t) => m.name.includes(t.shortName));
-          return (
-            <article key={m.name} className="team-card reveal">
-              <div className="photo">
-                <Image src={cfg?.image || '/images/placeholder-team.jpg'} alt={m.name} fill sizes="(max-width: 900px) 200px, 200px" style={{ objectFit: 'cover' }} />
-              </div>
-              <div>
-                <h3>{m.name}</h3>
-                <div className="role">{cfg?.title || 'Dentist'}</div>
+        {members.map((m) => (
+          <article key={m.id || m.name} className="team-card reveal">
+            <div className="photo">
+              <Image src={m.image} alt={m.alt} fill sizes="(max-width: 900px) 200px, 200px" style={{ objectFit: 'cover' }} />
+            </div>
+            <div>
+              <h3>{m.name}</h3>
+              <div className="role">{m.title}</div>
+              {m.bio.length > 0 && (
                 <div className="prose">
                   {m.bio.map((b, i) => (
                     <p key={i}>
@@ -214,10 +219,10 @@ function TeamSection({ section }: { section: Section }) {
                     </p>
                   ))}
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              )}
+            </div>
+          </article>
+        ))}
         {/* Dentists without a dashboard record yet: photo, name and role, plus a bio once there is one. */}
         {SITE_CONFIG.teamPending.map((d) => (
           <article key={d.id} className="team-card reveal">

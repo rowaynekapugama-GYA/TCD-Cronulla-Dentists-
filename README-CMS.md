@@ -205,6 +205,11 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
   WebP, no camera or location data). It is not edited in the dashboard: changes come through GYA. A
   dentist the practice has named but not yet sent full details for goes in `teamPending` in the same
   file (photo, name and role only, no schema) until there is a dashboard Team record for them.
+- Adding a practitioner to Meet the team (v2.10.1): describe them once in `lib/team-updates.ts` and add
+  their photo to `public/images/team/`. The next production build creates their record in the dashboard's
+  Team collection, once; after that the record is the source and the practice edits it in the dashboard
+  (Team). To take someone off the site, tick "Hide from the website" on their record. The cards show
+  photo, name, role and the bio in full: there is no credentials line, Read more or profile page.
 - Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists
   a third dentist, Dr Zoe Smedley, who is not on the website, and Friday 8am to 3pm (the site says 7am).
 - The Anxious Patient Experience page and its photos are separate and unchanged.

@@ -14,6 +14,7 @@ import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServiceP
 import { IMAGE_ALT } from '@/lib/image-alt';
 import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
+import { TEAM_ADDITIONS, type TeamAddition } from '@/lib/team-updates';
 
 type Row = { value: string };
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | string | null | undefined;
@@ -400,7 +401,11 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
     out.logo = { src: mediaUrl(d.logo), width: d.logo.width, height: d.logo.height };
   }
   if (d.colours && (d.colours.navy || d.colours.cyan)) out.colours = clean({ navy: d.colours.navy, cyan: d.colours.cyan });
-  const visible = team.filter((t) => !t.hidden);
+  // v2.10.1: a team member this release adds (lib/team-updates.ts) who has no Team record in this
+  // database yet is shown from the repo. That is the case on a preview build, which never writes to
+  // the database. Once the record exists, hidden or not, the record decides.
+  const teamRows = [...team, ...missingAdditions(team).map(additionToDoc)].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  const visible = teamRows.filter((t) => !t.hidden);
   if (visible.length) {
     out.team = visible.map((t) =>
       clean({
@@ -421,6 +426,34 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
     );
   }
   return out;
+}
+
+/** The team members a release adds that this database has no Team record for (see lib/team-updates.ts). */
+export function missingAdditions(team: any[]): TeamAddition[] {
+  if (!team.length) return []; // no Team records at all: the site.config.ts list is used as it is
+  const keys = new Set(team.map((t) => t.key).filter(Boolean));
+  return TEAM_ADDITIONS.filter((t) => !keys.has(t.id));
+}
+
+/** A team member from lib/team-updates.ts as a Team record. */
+export function additionToDoc(t: TeamAddition): Record<string, any> {
+  return clean({
+    key: t.id,
+    bio: t.bio.join('\n\n') || undefined,
+    hidden: Boolean(t.hidden),
+    shortName: t.shortName,
+    fullName: t.fullName,
+    givenName: t.givenName,
+    familyName: t.familyName,
+    title: t.title,
+    photoPath: t.image,
+    order: t.order,
+    alumniOf: t.alumniOf,
+    credentials: rows(t.credentials),
+    knowsAbout: rows(t.knowsAbout),
+    sameAs: t.sameAs,
+    ahpra: t.ahpra,
+  });
 }
 
 /** "Para one.\n\nPara two." -> ['Para one.', 'Para two.'] */

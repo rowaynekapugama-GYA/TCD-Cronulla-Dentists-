@@ -1,5 +1,35 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.1 - 16 Dec 2026: Aliya Bell, Oral Health Therapist, on Meet the team
+
+An update to the existing repo, on top of v2.10.0. From Andrea Massey, General Manager, by email on
+16 Dec 2026, 3:31 pm: "This is Aliya's bio, please add to the website" (sent for both practices).
+
+What changed
+- /about/, Meet the team: a card for Aliya Bell, Oral Health Therapist, in the same pattern as the two
+  dentists: square photo, name, role, then the bio in full. Her bio is Andrea's four paragraphs, word for
+  word. Place 3 in the order is kept for Dr Zoe, so Aliya is last.
+- The cards on this site have no credentials line, no Read more and no profile pages, so she has none
+  either. Her degree is in the first line of her bio, as Andrea wrote it.
+- Alt text: "Aliya Bell, Oral Health Therapist at The Cronulla Dentists". Dr Ram's and Dr Lorna's alt
+  text is unchanged.
+- Schema: a Person entry for Aliya Bell (jobTitle Oral Health Therapist, worksFor The Cronulla Dentists),
+  in the same shape as the dentists' entries, and she is in the practice's employee list.
+- Photo: public/images/team/aliya-bell.webp, 400 x 400, sRGB, no camera or location data.
+- Meet the team now builds every card from the team list. A team member with no bio still gets a card
+  (photo, name and role). Dr Ram's and Dr Lorna's cards come out exactly as before.
+
+Dashboard
+- Aliya is described once, in lib/team-updates.ts. The first production build creates her record in the
+  dashboard's Team collection (cms/contentFixes.ts, applyTeamAdditions), only when there is no record with
+  her key. From then on the practice can edit her bio, swap her photo, reorder or hide her there.
+- A preview build does not write to the database. It shows her from the repo.
+
+To confirm
+- "to provide the best possible care" is in her bio as the practice wrote it. "Best" is on the AHPRA
+  watch list, so it is flagged for Rowayne and Andrea. Any change goes on the Caringbah site as well.
+- Aliya's AHPRA registration (Rowayne's check; not holding the release).
+
 ## 2.10.0 - 16 Dec 2026: the support team on the About page
 
 An update to the existing repo, on top of v2.9.2 (live since the evening of 15 Dec). From Andrea Massey,

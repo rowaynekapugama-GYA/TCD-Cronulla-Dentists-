@@ -10,6 +10,7 @@
  * fallback; edit in the dashboard for the live site.
  */
 import overrides from './content/site-settings.json';
+import { TEAM_ADDITIONS } from './lib/team-updates';
 
 export type SiteMode = 'pre-opening' | 'open';
 
@@ -140,6 +141,9 @@ const DEFAULTS = {
       bio: [] as string[],
       hidden: false,
     },
+    // Added since launch (Aliya Bell, v2.10.1). Described once in lib/team-updates.ts, which also explains
+    // how they reach the dashboard.
+    ...TEAM_ADDITIONS.map(({ order: _order, ...member }) => member),
   ],
   /**
    * Dentists shown on /about/ after the cards above, who are not in the dashboard's Team collection yet.
