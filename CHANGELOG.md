@@ -1,5 +1,52 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.0 - 16 Dec 2026: the support team on the About page
+
+An update to the existing repo, on top of v2.9.2 (live since the evening of 15 Dec). From Andrea Massey,
+General Manager, by email on 16 Dec 2026: "for meet the team, can we show staff the way it's displayed
+on Caringbah website?", with eight names, roles and a photo link for each.
+
+What changed
+- /about/, Meet the team: under the two dentists there is a new block, "Our support team", laid out the
+  way The Caringbah Dentists site shows its support team. Each person has a square photo with rounded
+  corners (18 px, 170 px wide, 136 px on phones), the role above the first name. First names only, no
+  profile pages, no schema. Four across on desktop and tablet (4 + 4), two across on phones. Colours and
+  fonts are this site's own.
+- The eight people, in Andrea's order: Andrea (General Manager), Jessica, Alex and Darcee
+  (Receptionists), Mya, Lily, Lauren and Sophie (Dental Assistants). Andrea wrote "Jess"; the site says
+  "Jessica", to be confirmed with her.
+- Photos: public/images/team/<first name>.webp, 400 x 400, cropped square around the head and shoulders
+  from the photo behind each person's link, converted to sRGB (four arrived in Adobe RGB), with no camera
+  or location data. Each photo was matched to its person by the link Andrea gave for that name, never by
+  appearance. The originals are not in the repo.
+- Alt text names the person and role, for example "Andrea, General Manager at The Cronulla Dentists".
+  The practice sending the photos for the website is its approval to show these team members.
+- The list lives in site.config.ts (`supportTeam`), the way Caringbah's does. It is not in the dashboard:
+  to add, remove or reorder someone, edit that list and add the photo.
+- site.config.ts also has an empty `teamPending` list and the About page can show a dentist from it
+  (photo, name, role, and a bio once there is one). It is there for Dr Zoe and shows nothing yet.
+
+Not changed
+- The two dentists' cards, their photos, bios and schema. The dashboard and the database: this release
+  makes no content update, so a second build changes nothing and a rollback has nothing to put back.
+- /dental-anxiety/ (the APE page), including its own "Alex" and "Lauren", who are not linked to the new
+  block. Every other page, the menus, the homepage and the photo shoot photos.
+
+Waiting on the practice
+- Dr Lorna Gladwin's new headshot and Dr Zoe's photo. Andrea asked for both ("add the updated photos for
+  Ram, Lorna and add Zoe"), but these two photos have not reached us, so Dr Lorna keeps her current
+  photo and Dr Zoe is not on the site yet. No placeholder is shown for either.
+- Dr Ram Nathwani's updated photo: no link was sent. He keeps his current photo.
+- Dr Zoe's full name, credentials and AHPRA registration, and her bio.
+- That "Jess" is Jessica.
+- The combined two-portrait photo at the top of /about/ still shows both dentists' current headshots. It
+  can be remade once both new headshots are in.
+- The uniforms in the photos carry The Caringbah Dentists logo. The crops are head and shoulders, which
+  keeps it out of frame in all eight.
+
+Checks: tsc, a clean build with no warnings, qa:banned, qa:ape, a crawl of every page, /about/ at 1440,
+768 and 390 wide, and /dental-anxiety/ compared with v2.9.2.
+
 ## 2.9.2 – 15 Dec 2026: every Services menu photo matches its service, and three team and practice photos
 
 An update to the existing repo, on top of v2.9.1 (live since the evening of 15 Dec). Three more requests

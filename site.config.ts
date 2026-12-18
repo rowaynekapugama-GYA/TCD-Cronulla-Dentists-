@@ -142,6 +142,32 @@ const DEFAULTS = {
     },
   ],
   /**
+   * Dentists shown on /about/ after the cards above, who are not in the dashboard's Team collection yet.
+   * Empty for now. Dr Zoe goes here (Andrea Massey, General Manager, 16 Dec 2026: "add Zoe") as soon as
+   * her photo arrives: photo, name and role only, for example
+   *   { id: 'zoe', name: 'Dr Zoe', title: 'Dentist', image: '/images/team/dr-zoe.webp', bio: [] }
+   * Her full name, credentials, AHPRA registration and bio are still to come from the practice, so she
+   * gets no Person schema and no dashboard record (a record needs a family name). When they arrive, move
+   * her into `team` and the dashboard, and delete her from here. A bio added here shows on her card.
+   */
+  teamPending: [] as { id: string; name: string; title: string; image: string; bio: string[] }[],
+  /**
+   * Support staff on /about/, under the dentists, shown the way The Caringbah Dentists site shows its
+   * support team: a rounded photo, the role, then the first name. First names only, no profile pages and
+   * no schema. People, roles and order are Andrea Massey's (16 Dec 2026); the practice sent the photos,
+   * which is its approval to show these team members. Edited here, not in the dashboard.
+   */
+  supportTeam: [
+    { name: 'Andrea', role: 'General Manager', image: '/images/team/andrea.webp' },
+    { name: 'Jessica', role: 'Receptionist', image: '/images/team/jessica.webp' },
+    { name: 'Alex', role: 'Receptionist', image: '/images/team/alex.webp' },
+    { name: 'Darcee', role: 'Receptionist', image: '/images/team/darcee.webp' },
+    { name: 'Mya', role: 'Dental Assistant', image: '/images/team/mya.webp' },
+    { name: 'Lily', role: 'Dental Assistant', image: '/images/team/lily.webp' },
+    { name: 'Lauren', role: 'Dental Assistant', image: '/images/team/lauren.webp' },
+    { name: 'Sophie', role: 'Dental Assistant', image: '/images/team/sophie.webp' },
+  ],
+  /**
    * Full names in <meta> / schema. Turned ON per the SEO strategy docs (Doc 02
    * launch checklist #17, Doc 03 Schema 2), which require Person schema for both
    * practitioners; the names, photos and bios are already published on /about/.

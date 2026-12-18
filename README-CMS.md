@@ -196,8 +196,15 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
 - On the first build after v2.9.1, the treatment page slots move back to their treatment photo
   (`cms/contentFixes.ts` restoreTreatmentPhotos), only where the slot is exactly as v2.9.0 left it. A
   slot the practice changed is left alone.
-- People in photos: a dentist is shown only where the practice has named them, no non-dentist staff, and
-  nobody is named in alt text unless the photo is named. The homepage team photo names no one.
+- People in photos: a dentist is shown only where the practice has named them, and nobody is named in
+  alt text unless the photo is named. The homepage team photo names no one. Non-dentist staff are shown
+  only where the practice has asked for it: since v2.10.0 that is the support team on the About page.
+- Support team on the About page (v2.10.0, 16 Dec 2026): eight team members under the dentists in Meet
+  the team, first name, role and photo, as Andrea Massey (General Manager) asked. The list is
+  `supportTeam` in `site.config.ts` and the photos are `public/images/team/<first name>.webp` (400 x 400
+  WebP, no camera or location data). It is not edited in the dashboard: changes come through GYA. A
+  dentist the practice has named but not yet sent full details for goes in `teamPending` in the same
+  file (photo, name and role only, no schema) until there is a dashboard Team record for them.
 - Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists
   a third dentist, Dr Zoe Smedley, who is not on the website, and Friday 8am to 3pm (the site says 7am).
 - The Anxious Patient Experience page and its photos are separate and unchanged.

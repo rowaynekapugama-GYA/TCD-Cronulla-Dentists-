@@ -218,7 +218,46 @@ function TeamSection({ section }: { section: Section }) {
             </article>
           );
         })}
+        {/* Dentists without a dashboard record yet: photo, name and role, plus a bio once there is one. */}
+        {SITE_CONFIG.teamPending.map((d) => (
+          <article key={d.id} className="team-card reveal">
+            <div className="photo">
+              <Image src={d.image} alt={d.name} fill sizes="(max-width: 900px) 200px, 200px" style={{ objectFit: 'cover' }} />
+            </div>
+            <div>
+              <h3>{d.name}</h3>
+              <div className="role">{d.title}</div>
+              {d.bio.length > 0 && (
+                <div className="prose">
+                  {d.bio.map((b, i) => (
+                    <p key={i}>
+                      <Inline text={b} />
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
+      {SITE_CONFIG.supportTeam.length > 0 && (
+        <div className="support-team" aria-labelledby="support-team-heading">
+          <h3 id="support-team-heading" className="support-team-heading">
+            Our support team
+          </h3>
+          <ul className="st-grid">
+            {SITE_CONFIG.supportTeam.map((p) => (
+              <li key={p.name} className="st-card reveal">
+                <div className="st-photo">
+                  <Image src={p.image} alt={`${p.name}, ${p.role} at ${SITE_CONFIG.name}`} fill sizes="(max-width: 640px) 136px, 170px" style={{ objectFit: 'cover' }} />
+                </div>
+                <div className="st-role">{p.role}</div>
+                <div className="st-name">{p.name}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
