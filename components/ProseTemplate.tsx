@@ -223,27 +223,6 @@ function TeamSection({ section }: { section: Section }) {
             </div>
           </article>
         ))}
-        {/* Dentists without a dashboard record yet: photo, name and role, plus a bio once there is one. */}
-        {SITE_CONFIG.teamPending.map((d) => (
-          <article key={d.id} className="team-card reveal">
-            <div className="photo">
-              <Image src={d.image} alt={d.name} fill sizes="(max-width: 900px) 200px, 200px" style={{ objectFit: 'cover' }} />
-            </div>
-            <div>
-              <h3>{d.name}</h3>
-              <div className="role">{d.title}</div>
-              {d.bio.length > 0 && (
-                <div className="prose">
-                  {d.bio.map((b, i) => (
-                    <p key={i}>
-                      <Inline text={b} />
-                    </p>
-                  ))}
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
       </div>
       {SITE_CONFIG.supportTeam.length > 0 && (
         <div className="support-team" aria-labelledby="support-team-heading">

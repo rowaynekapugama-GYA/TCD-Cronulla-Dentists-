@@ -1,5 +1,50 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.2 - 17 Dec 2026: Dr Lorna Gladwin's new headshot, and Dr Zoe Smedley on Meet the team
+
+An update to the existing repo, on top of v2.10.1. From Andrea Massey, General Manager: "add the updated
+photos for Ram, Lorna and add Zoe" (16 Dec 2026), and Dr Zoe Smedley's full name and degree (17 Dec 2026).
+
+What changed
+- Dr Lorna Gladwin's card on /about/ shows her new headshot (public/images/team/dr-lorna-gladwin.webp,
+  400 x 400 for the 200 px slot, so it is sharp on every screen). Her label is still "Associate Dentist".
+  The crop matches Dr Ram's framing. Her own name is embroidered on her scrubs and shows, as his does;
+  there is no Caringbah logo in it.
+  Her photo on /dental-anxiety/ is a different file and is not touched.
+- A card for Dr Zoe Smedley, Dentist, after Dr Lorna and before Aliya Bell: photo, name and role, with
+  no bio yet. Alt text: "Dr Zoe Smedley, Dentist at The Cronulla Dentists".
+- Schema: a Person entry for Dr Zoe Smedley (jobTitle Dentist, worksFor The Cronulla Dentists) in the
+  same shape as the other entries, and she is in the practice's employee list. Dr Lorna's entry is the
+  same apart from the address of her photo.
+- The four cards keep the two-column layout on desktop: Dr Ram and Dr Lorna, then Dr Zoe and Aliya.
+
+Dashboard
+- The first production build makes one update to the Team collection (cms/contentFixes.ts,
+  applyTeamUpdate): it creates the records for Dr Zoe Smedley and Aliya Bell and points Dr Lorna's record
+  at the new built-in headshot. It runs once. A photo uploaded in the dashboard still wins over the
+  built-in one. Nothing the practice has edited is changed, and a team member the practice later deletes
+  is not put back.
+- A preview build does not write to the database. It shows all of this from the repo.
+- Rollback: `push-cronulla-v2.10.2.sh rollback` publishes v2.9.2 again with a fix that removes the two
+  records and points Dr Lorna's record back, so the database is as it was.
+
+Held, on purpose
+- Dr Zoe Smedley's bio. The one Andrea sent was written for The Caringbah Dentists and opens by saying
+  she is joining that team. It is the practice's wording, so it is not edited; it is not published here
+  until Andrea sends a Cronulla version or says to use it as it is. To publish it then, paste it into
+  her Team record in the dashboard (Bio) and press Publish website.
+- Her degree, "Bachelor of Dental Surgery with Merit, University of Bristol", is saved on her Team
+  record. The cards on this site have no credentials line, so it does not show until her bio does.
+
+Waiting on the practice
+- Dr Zoe Smedley's bio for Cronulla, and that "Dentist" is the right label for her here.
+- Dr Ram Nathwani's updated photo: no link was sent. He keeps his current photo.
+- "the best possible care" in Aliya Bell's bio (see 2.10.1).
+- That "Jess" is Jessica.
+- AHPRA register checks for Dr Zoe Smedley and Aliya Bell (Rowayne).
+- The combined two-portrait photo at the top of /about/ still shows Dr Lorna's earlier headshot. It
+  can be remade once Dr Ram's new photo is in.
+
 ## 2.10.1 - 16 Dec 2026: Aliya Bell, Oral Health Therapist, on Meet the team
 
 An update to the existing repo, on top of v2.10.0. From Andrea Massey, General Manager, by email on
@@ -15,7 +60,9 @@ What changed
   text is unchanged.
 - Schema: a Person entry for Aliya Bell (jobTitle Oral Health Therapist, worksFor The Cronulla Dentists),
   in the same shape as the dentists' entries, and she is in the practice's employee list.
-- Photo: public/images/team/aliya-bell.webp, 400 x 400, sRGB, no camera or location data.
+- Photo: public/images/team/aliya-bell.webp, 400 x 400, sRGB, no camera or location data. Her uniform
+  carries The Caringbah Dentists logo and an "OHT Aliya" badge, so the crop is a little tighter than the
+  dentists' photos and both are out of frame. Nothing was edited out.
 - Meet the team now builds every card from the team list. A team member with no bio still gets a card
   (photo, name and role). Dr Ram's and Dr Lorna's cards come out exactly as before.
 

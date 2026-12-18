@@ -12,7 +12,23 @@
  *
  * v2.10.1 (16 Dec 2026): Aliya Bell, Oral Health Therapist. Name, role and bio are Andrea Massey's
  * (General Manager), email of 16 Dec 2026. The bio is the practice's own wording, word for word.
+ *
+ * v2.10.2 (17 Dec 2026): Dr Zoe Smedley, Dentist. Andrea asked for her on 16 Dec ("add Zoe") and gave
+ * her full name and degree on 17 Dec. Her bio is held: the one Andrea sent was written for The Caringbah
+ * Dentists and says so in its first sentence, so the card shows photo, name and role until Andrea sends
+ * a Cronulla version or approves that one. To publish it, paste it into her Team record in the dashboard
+ * (Bio), or into `bio` below before her record exists.
+ *
+ * v2.10.2 also gives Dr Lorna Gladwin a new headshot. Her Team record names its built-in photo in
+ * `photoPath`; the same one-time update moves it from LORNA_PHOTO_OLD to LORNA_PHOTO. That move doubles
+ * as the "already done" mark: while a record still names the old headshot, this database is as v2.9.2
+ * left it and the update is due; once none does, nothing here is added again, so a team member the
+ * practice later deletes stays deleted.
  */
+
+/** Dr Lorna Gladwin's headshot on her About card: the launch photo, and the one the practice sent in December 2026. */
+export const LORNA_PHOTO_OLD = '/images/team-lorna.jpg';
+export const LORNA_PHOTO = '/images/team/dr-lorna-gladwin.webp';
 export type TeamAddition = {
   id: string;
   shortName: string;
@@ -52,10 +68,33 @@ export const ALIYA: TeamAddition = {
     "When she's not in the clinic, Aliya loves spending time with family and friends and enjoying the company of her beloved cats.",
   ],
   hidden: false,
-  order: 4, // 3 is kept for Dr Zoe
+  order: 4,
 };
 
-export const TEAM_ADDITIONS: TeamAddition[] = [ALIYA];
+export const ZOE: TeamAddition = {
+  id: 'zoe',
+  shortName: 'Dr Zoe',
+  fullName: 'Dr Zoe Smedley',
+  givenName: 'Zoe',
+  familyName: 'Smedley',
+  title: 'Dentist', // as Andrea listed her; not "Associate" or "General" unless the practice says so
+  image: '/images/team/dr-zoe-smedley.webp',
+  sameAs: '',
+  alumniOf: 'University of Bristol',
+  credentials: ['Bachelor of Dental Surgery with Merit, University of Bristol'],
+  knowsAbout: [],
+  ahpra: '', // from the AHPRA public register, when the client supplies it
+  bio: [], // held, see the note at the top of this file
+  hidden: false,
+  order: 3,
+};
+
+export const TEAM_ADDITIONS: TeamAddition[] = [ZOE, ALIYA];
+
+/** True while this database's Team collection is as v2.9.2 left it, so the v2.10 team update is still due. */
+export function teamUpdateDue(team: { photoPath?: string | null }[]): boolean {
+  return team.some((t) => t.photoPath === LORNA_PHOTO_OLD);
+}
 
 const ADDED_IDS = new Set(TEAM_ADDITIONS.map((t) => t.id));
 

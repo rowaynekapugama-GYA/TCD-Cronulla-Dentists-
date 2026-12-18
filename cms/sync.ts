@@ -14,7 +14,7 @@ import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServiceP
 import { IMAGE_ALT } from '@/lib/image-alt';
 import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
-import { TEAM_ADDITIONS, type TeamAddition } from '@/lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, TEAM_ADDITIONS, teamUpdateDue, type TeamAddition } from '@/lib/team-updates';
 
 type Row = { value: string };
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | string | null | undefined;
@@ -401,9 +401,9 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
     out.logo = { src: mediaUrl(d.logo), width: d.logo.width, height: d.logo.height };
   }
   if (d.colours && (d.colours.navy || d.colours.cyan)) out.colours = clean({ navy: d.colours.navy, cyan: d.colours.cyan });
-  // v2.10.1: a team member this release adds (lib/team-updates.ts) who has no Team record in this
-  // database yet is shown from the repo. That is the case on a preview build, which never writes to
-  // the database. Once the record exists, hidden or not, the record decides.
+  // v2.10.1 and v2.10.2: while this database is still as v2.9.2 left it (a preview build never writes
+  // to it), the team members those releases add are shown from the repo, and Dr Lorna's record shows
+  // her new headshot. Once cms/contentFixes.ts has made the update, the records decide.
   const teamRows = [...team, ...missingAdditions(team).map(additionToDoc)].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   const visible = teamRows.filter((t) => !t.hidden);
   if (visible.length) {
@@ -415,7 +415,7 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
         givenName: t.givenName,
         familyName: t.familyName,
         title: t.title,
-        image: mediaUrl(t.photo) || t.photoPath || '/images/placeholder-team.jpg',
+        image: mediaUrl(t.photo) || (t.photoPath === LORNA_PHOTO_OLD ? LORNA_PHOTO : t.photoPath) || '/images/placeholder-team.jpg',
         alumniOf: t.alumniOf || '',
         credentials: values(t.credentials),
         knowsAbout: values(t.knowsAbout),
@@ -431,6 +431,7 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
 /** The team members a release adds that this database has no Team record for (see lib/team-updates.ts). */
 export function missingAdditions(team: any[]): TeamAddition[] {
   if (!team.length) return []; // no Team records at all: the site.config.ts list is used as it is
+  if (!teamUpdateDue(team)) return []; // the update has been made: someone missing now was removed by the practice
   const keys = new Set(team.map((t) => t.key).filter(Boolean));
   return TEAM_ADDITIONS.filter((t) => !keys.has(t.id));
 }

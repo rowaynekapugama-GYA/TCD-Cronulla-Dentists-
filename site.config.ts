@@ -10,7 +10,7 @@
  * fallback; edit in the dashboard for the live site.
  */
 import overrides from './content/site-settings.json';
-import { TEAM_ADDITIONS } from './lib/team-updates';
+import { LORNA_PHOTO, TEAM_ADDITIONS } from './lib/team-updates';
 
 export type SiteMode = 'pre-opening' | 'open';
 
@@ -132,7 +132,7 @@ const DEFAULTS = {
       givenName: 'Lorna',
       familyName: 'Gladwin',
       title: 'Associate Dentist', // Alex, 23 Nov 2026: Dr Lorna is an associate dentist at Cronulla, not a principal
-      image: '/images/team-lorna.jpg',
+      image: LORNA_PHOTO, // new headshot from the practice, v2.10.2 (was /images/team-lorna.jpg)
       sameAs: '', // none supplied, omitted from the schema when empty
       alumniOf: 'University of Sheffield',
       credentials: ['Bachelor of Dental Surgery, University of Sheffield (2019)'],
@@ -141,20 +141,10 @@ const DEFAULTS = {
       bio: [] as string[],
       hidden: false,
     },
-    // Added since launch (Aliya Bell, v2.10.1). Described once in lib/team-updates.ts, which also explains
-    // how they reach the dashboard.
+    // Added since launch (Dr Zoe Smedley, then Aliya Bell). Described once in lib/team-updates.ts, which
+    // also explains how they reach the dashboard.
     ...TEAM_ADDITIONS.map(({ order: _order, ...member }) => member),
   ],
-  /**
-   * Dentists shown on /about/ after the cards above, who are not in the dashboard's Team collection yet.
-   * Empty for now. Dr Zoe goes here (Andrea Massey, General Manager, 16 Dec 2026: "add Zoe") as soon as
-   * her photo arrives: photo, name and role only, for example
-   *   { id: 'zoe', name: 'Dr Zoe', title: 'Dentist', image: '/images/team/dr-zoe.webp', bio: [] }
-   * Her full name, credentials, AHPRA registration and bio are still to come from the practice, so she
-   * gets no Person schema and no dashboard record (a record needs a family name). When they arrive, move
-   * her into `team` and the dashboard, and delete her from here. A bio added here shows on her card.
-   */
-  teamPending: [] as { id: string; name: string; title: string; image: string; bio: string[] }[],
   /**
    * Support staff on /about/, under the dentists, shown the way The Caringbah Dentists site shows its
    * support team: a rounded photo, the role, then the first name. First names only, no profile pages and
