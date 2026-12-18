@@ -141,3 +141,36 @@ export function teamPhotoAlt(member: { id?: string; fullName: string; title?: st
   if (!member.id || !ADDED_IDS.has(member.id)) return member.fullName;
   return `${member.fullName}, ${member.title || 'Dentist'} at ${practice}`;
 }
+
+/* ---- v2.10.4 (18 Dec 2026): the Meet the team cards in the Caringbah style ---- */
+
+/**
+ * The cards show a portrait photo (4:5). The built-in team photos are square (they are also used in the
+ * schema), so each has a portrait version cut from the same original. A photo uploaded in the dashboard
+ * is used as it is, cropped to the card from the top centre.
+ */
+const PORTRAITS: Record<string, string> = {
+  [RAM_PHOTO]: '/images/team/portrait/dr-ram-nathwani.webp',
+  [LORNA_PHOTO]: '/images/team/portrait/dr-lorna-gladwin.webp',
+  [ZOE.image]: '/images/team/portrait/dr-zoe-smedley.webp',
+  [ALIYA.image]: '/images/team/portrait/aliya-bell.webp',
+};
+export function cardPhoto(image: string): string {
+  return PORTRAITS[image] || image;
+}
+
+/**
+ * The line under the name on a card. Only for team members whose qualification line the practice
+ * supplied as such (Andrea Massey: Dr Zoe Smedley on 17 Dec 2026, Aliya Bell on 16 Dec 2026). Dr Ram's
+ * and Dr Lorna's records hold qualifications drawn from their bios for the schema, which are not shown.
+ * The text is the first qualification on the record, so it can be edited in the dashboard.
+ * v2.10.4 ships with SHOW_CARD_CREDENTIALS off: with two of the four cards showing a line, the names
+ * sat at different heights. Turn it on once the practice supplies lines for Dr Ram and Dr Lorna (add
+ * their keys to CREDENTIALS_SUPPLIED and their line as the first qualification on their records).
+ */
+export const SHOW_CARD_CREDENTIALS = false; // off until the practice supplies a line for Dr Ram and Dr Lorna too
+const CREDENTIALS_SUPPLIED = new Set([ZOE.id, ALIYA.id]);
+export function cardCredentials(member: { id?: string; credentials?: string[] }): string {
+  if (!SHOW_CARD_CREDENTIALS || !member.id || !CREDENTIALS_SUPPLIED.has(member.id)) return '';
+  return member.credentials?.[0] || '';
+}

@@ -209,7 +209,12 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
   (Team). To take someone off the site, tick "Hide from the website" on their record. v2.10.2 added
   Dr Zoe Smedley the same way and moved Dr Lorna Gladwin's record to her new built-in headshot. v2.10.3
   gave Dr Zoe her bio, changed one phrase in Aliya Bell's and moved Dr Ram Nathwani's record to his new
-  headshot, each only where the record was still as v2.10.2 left it. The cards show
+  headshot, each only where the record was still as v2.10.2 left it.
+- Meet the team cards (v2.10.4): the cards show a portrait photo. The built-in photos have portrait
+  versions in `public/images/team/portrait/`, mapped in `lib/team-updates.ts` (cardPhoto). A photo
+  uploaded on a Team record in the dashboard is used as it is, cropped to the portrait frame from the top
+  centre, so upload a portrait-shaped photo where possible. The first three lines of the bio show, and
+  Read more opens the rest. The cards show
   photo, name, role and the bio in full: there is no credentials line, Read more or profile page.
 - Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists
   a third dentist, Dr Zoe Smedley, who is not on the website, and Friday 8am to 3pm (the site says 7am).

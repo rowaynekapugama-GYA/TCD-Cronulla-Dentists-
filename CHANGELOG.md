@@ -1,5 +1,34 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.4 - 18 Dec 2026: Meet the team cards in the Caringbah style, with Read more
+
+An update to the existing repo, on top of v2.10.3. Rowayne, 18 Dec 2026: "with the bios can we have a
+see more to expand? looks weird coz some bios are longer", and "for cronulla lets make it look like
+caringbah, looks much nicer".
+
+What changed
+- /about/, Meet the team: the four clinical cards (Dr Ram Nathwani, Dr Lorna Gladwin, Dr Zoe Smedley,
+  Aliya Bell) are laid out the way The Caringbah Dentists site shows its dentists, in this site's own
+  colours and fonts. Each card has a portrait photo with rounded corners, the role on a small white
+  label with a dot at the top of the photo, the name in white over a dark fade at the foot of the photo,
+  then the first three lines of the bio and a Read more button. Read more opens the full bio in place;
+  Show less closes it. Every closed card is the same height, whatever the length of the bio.
+- Four across on desktop, two across on tablets, one on phones.
+- Read more is a real button (keyboard and screen readers, with aria-expanded). Without JavaScript every
+  bio shows in full and there is no button. Opening a card makes only that card taller: the other cards
+  stay where they are, and what is below the cards moves down by the extra height.
+- Portrait photos (960 x 1200, cut from the original photos, sRGB, no camera or location data) in
+  public/images/team/portrait/. The square photos stay for the schema and the dashboard records. A photo
+  uploaded in the dashboard is shown in the portrait frame, cropped from the top centre.
+- No qualification line under the names for now: only Dr Zoe's and Aliya's were supplied as such, and
+  with two cards showing one the names sat at different heights. It is one switch
+  (SHOW_CARD_CREDENTIALS in lib/team-updates.ts) once the practice supplies lines for Dr Ram and Dr Lorna.
+
+Not changed
+- Every bio, word for word as in v2.10.3. The schema, the dashboard and the database: this release has no
+  content update of its own. The support team, the two-portrait photo at the top of /about/,
+  /dental-anxiety/ and every other page.
+
 ## 2.10.3 - 18 Dec 2026: Dr Ram Nathwani's new headshot, Dr Zoe Smedley's bio, Aliya Bell's wording
 
 An update to the existing repo, on top of v2.10.2 (live). Andrea Massey, General Manager, answered GYA's

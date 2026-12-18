@@ -2,7 +2,8 @@ import Image from '@/components/Img';
 import Link from 'next/link';
 import type { ProsePage, Section } from '@/content/types';
 import { SITE_CONFIG, fullAddress, isOpen } from '@/site.config';
-import { teamPhotoAlt } from '@/lib/team-updates';
+import { cardCredentials, cardPhoto, teamPhotoAlt } from '@/lib/team-updates';
+import TeamCardToggle from '@/components/TeamCardToggle';
 import { Inline, Nodes, Sections, slugify } from '@/components/Inline';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { JsonLd } from '@/components/JsonLd';
@@ -170,12 +171,21 @@ function AboutPage({ page, crumbs }: { page: ProsePage; crumbs: { name: string; 
   );
 }
 
+/** Bio text without the **bold** marks, for the short preview on a team card. */
+function plainText(s: string): string {
+  return s.replace(/\*\*/g, '');
+}
+
 function TeamSection({ section }: { section: Section }) {
   /**
    * The cards come from SITE_CONFIG.team: the dashboard's Team collection, pulled at build time, or
    * the list in site.config.ts when there is no database. Each bio comes from the team record. When a
    * record has no bio, the About page copy is used instead: a **Name** paragraph followed by bio
    * paragraphs. A team member with neither still gets a card (photo, name and role).
+   *
+   * v2.10.4: the cards are laid out the way The Caringbah Dentists site shows its dentists: a portrait
+   * photo with the role on a small label and the name over the foot of the photo, then the first lines
+   * of the bio and Read more, which opens the full bio in place. Every closed card is the same height.
    */
   const copy: { name: string; bio: string[] }[] = [];
   for (const n of section.nodes) {
@@ -190,8 +200,9 @@ function TeamSection({ section }: { section: Section }) {
       id: t.id,
       name: t.fullName,
       title: t.title || 'Dentist',
-      image: t.image || '/images/placeholder-team.jpg',
+      image: cardPhoto(t.image || '/images/placeholder-team.jpg'),
       alt: teamPhotoAlt(t, SITE_CONFIG.name),
+      credentials: cardCredentials(t),
       bio: t.bio && t.bio.length ? t.bio : copy.find((c) => c.name.includes(t.shortName))?.bio || [],
     }));
   return (
@@ -202,28 +213,42 @@ function TeamSection({ section }: { section: Section }) {
           Meet the <span>team</span>
         </h2>
       </div>
-      <div className="team-grid">
-        {members.map((m) => (
-          <article key={m.id || m.name} className="team-card reveal">
-            <div className="photo">
-              <Image src={m.image} alt={m.alt} fill sizes="(max-width: 900px) 200px, 200px" style={{ objectFit: 'cover' }} />
-            </div>
-            <div>
-              <h3>{m.name}</h3>
-              <div className="role">{m.title}</div>
-              {m.bio.length > 0 && (
-                <div className="prose">
-                  {m.bio.map((b, i) => (
-                    <p key={i}>
-                      <Inline text={b} />
-                    </p>
-                  ))}
+      {/* Without JavaScript Read more cannot work, so every bio shows in full instead. */}
+      <noscript>
+        <style>{'.tc-card .tc-full{display:block}.tc-card .tc-preview,.tc-card .tc-toggle{display:none}'}</style>
+      </noscript>
+      <ul className="tc-grid">
+        {members.map((m, i) => {
+          const bioId = `bio-${slugify(m.name) || i}`;
+          return (
+            <li key={m.id || m.name} className="tc-card reveal">
+              <div className="tc-photo">
+                <Image src={m.image} alt={m.alt} fill sizes="(max-width: 599px) 92vw, (max-width: 1099px) 46vw, 290px" style={{ objectFit: 'cover', objectPosition: '50% 18%' }} />
+                <span className="tc-role">{m.title}</span>
+                <div className="tc-caption">
+                  <h3>{m.name}</h3>
+                  {m.credentials && <p className="tc-cred">{m.credentials}</p>}
                 </div>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
+              </div>
+              <div className="tc-body">
+                {m.bio.length > 0 && (
+                  <>
+                    <p className="tc-preview">{m.bio.map(plainText).join(' ')}</p>
+                    <div className="tc-full" id={bioId}>
+                      {m.bio.map((b, k) => (
+                        <p key={k}>
+                          <Inline text={b} />
+                        </p>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="tc-foot">{m.bio.length > 0 && <TeamCardToggle bioId={bioId} name={m.name} />}</div>
+            </li>
+          );
+        })}
+      </ul>
       {SITE_CONFIG.supportTeam.length > 0 && (
         <div className="support-team" aria-labelledby="support-team-heading">
           <h3 id="support-team-heading" className="support-team-heading">
