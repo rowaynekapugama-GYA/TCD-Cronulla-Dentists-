@@ -1,5 +1,26 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.5 - 18 Dec 2026: Dr Ram and Dr Lorna's new photos in the About page header photo
+
+An update to the existing repo, on top of v2.10.4. Rowayne, 18 Dec 2026: "Kindly use this for Dr. Ram and
+Dr. Lorna's headshot", with caringbahdentist10891.jpg (sent by Andrea as Dr Ram's photo) and
+caringbahdentist1238.jpg (Dr Lorna; her name is embroidered on the uniform).
+
+What changed
+- /about/: the photo of Dr Ram Nathwani and Dr Lorna Gladwin side by side, beside "A new practice, run by
+  people who have been here a while", is remade from those two photos. Same file
+  (public/images/dentists.jpg), same size (1600 x 1067) and layout: two portraits with a narrow white gap.
+  Cut from the originals without enlarging, sRGB, no camera or location data. The image address changes
+  with the new file, so browsers and Vercel show the new photo straight away.
+
+Not changed
+- The Meet the team cards: Dr Ram's and Dr Lorna's cards already show these same two photos (v2.10.3 and
+  v2.10.2). The schema, the dashboard and the database (no content update in this release). The homepage,
+  the About menu, /dental-anxiety/ (its photo of Dr Lorna comes from the APE website's own photos) and
+  every other page.
+- If a photo is ever uploaded to this slot in the dashboard (Pages > About > Photo of the dentists), that
+  upload is shown instead.
+
 ## 2.10.4 - 18 Dec 2026: Meet the team cards in the Caringbah style, with Read more
 
 An update to the existing repo, on top of v2.10.3. Rowayne, 18 Dec 2026: "with the bios can we have a
