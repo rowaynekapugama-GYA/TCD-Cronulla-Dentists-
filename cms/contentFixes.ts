@@ -75,13 +75,20 @@
  * changed. Not on a preview build; a preview shows all of it from the repo (cms/sync.ts). To undo:
  * `push-cronulla-v2.10.2.sh rollback` publishes v2.9.2 with a fix that removes the two records and
  * points Dr Lorna's record back at the earlier photo.
+ *
+ * 18 Dec 2026 (v2.10.3): applyTeamWording() runs after it, once, while Dr Ram's record still names his
+ * launch headshot: it gives Dr Zoe Smedley her bio (only if her record's bio is still empty), changes
+ * Aliya Bell's bio to the approved wording (only if it is still exactly as v2.10.2 left it) and points
+ * Dr Ram's record at his new built-in photo. A bio the practice has edited is left alone. Not on a preview
+ * build. To undo: `push-cronulla-v2.10.3.sh rollback` publishes v2.10.2 with a fix that puts the three
+ * fields back.
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
 import { additionToDoc, missingAdditions } from './sync';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, teamUpdateDue } from '../lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue } from '../lib/team-updates';
 import { DENTISTS_PHOTO, RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
@@ -473,6 +480,34 @@ async function applyTeamUpdate(payload: Payload, context: Record<string, unknown
   return changed;
 }
 
+/* ---- 18 Dec 2026 (v2.10.3): Dr Zoe's bio, Aliya's wording and Dr Ram's new headshot ---- */
+
+async function applyTeamWording(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const team = (await payload.find({ collection: 'team', limit: 100, depth: 0, overrideAccess: true })).docs as any[];
+  if (!team.length || !teamWordingDue(team)) return 0;
+  let changed = 0;
+  for (const t of team) {
+    const bio = bioUpdate2103(t);
+    if (bio === null) continue;
+    await payload.update({ collection: 'team', id: t.id, data: { bio } as any, depth: 0, overrideAccess: true, context });
+    console.log(`[content-fixes] ${t.fullName}: bio updated (v2.10.3)`);
+    changed++;
+  }
+  for (const t of team) {
+    if (t.key !== 'zoe' && t.key !== 'aliya') continue;
+    const current = (TEAM_ADDITIONS.find((m) => m.id === t.key)?.bio || []).join('\n\n');
+    if (bioUpdate2103(t) === null && t.bio && t.bio !== current) console.log(`[content-fixes] ${t.fullName}: bio edited in the dashboard, left as it is`);
+  }
+  // Last, so a build that stops part way runs the whole update again next time.
+  for (const t of team.filter((d) => d.photoPath === RAM_PHOTO_OLD)) {
+    await payload.update({ collection: 'team', id: t.id, data: { photoPath: RAM_PHOTO } as any, depth: 0, overrideAccess: true, context });
+    const uploaded = t.photo != null && t.photo !== '';
+    console.log(`[content-fixes] ${t.fullName}: new built-in headshot${uploaded ? ' (the photo uploaded in the dashboard is still the one shown)' : ''}`);
+    changed++;
+  }
+  return changed;
+}
+
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
 const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
 
@@ -567,6 +602,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
     changed += await restoreTreatmentPhotos(payload, context);
     changed += await applyHomeTeamPhoto(payload, context);
     changed += await applyTeamUpdate(payload, context);
+    changed += await applyTeamWording(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;

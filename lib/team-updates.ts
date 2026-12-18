@@ -19,6 +19,14 @@
  * a Cronulla version or approves that one. To publish it, paste it into her Team record in the dashboard
  * (Bio), or into `bio` below before her record exists.
  *
+ * v2.10.3 (18 Dec 2026), Andrea's answers of 18 Dec: Dr Zoe's bio is published with "The Cronulla
+ * Dentists" in its first sentence where her email said "The Caringbah Dentists" ("yes use Cronulla");
+ * the rest is her wording, word for word. Aliya's "to provide the best possible care" becomes "to provide
+ * a high standard of care" ("yes please change"). Dr Ram Nathwani has a new headshot (sent by Andrea).
+ * In a database v2.10.2 has already updated, applyTeamWording() in cms/contentFixes.ts makes these three
+ * changes once, only where each field is exactly as v2.10.2 left it. Its "already done" mark is Dr Ram's
+ * built-in photo, as Dr Lorna's was for v2.10.2.
+ *
  * v2.10.2 also gives Dr Lorna Gladwin a new headshot. Her Team record names its built-in photo in
  * `photoPath`; the same one-time update moves it from LORNA_PHOTO_OLD to LORNA_PHOTO. That move doubles
  * as the "already done" mark: while a record still names the old headshot, this database is as v2.9.2
@@ -29,6 +37,9 @@
 /** Dr Lorna Gladwin's headshot on her About card: the launch photo, and the one the practice sent in December 2026. */
 export const LORNA_PHOTO_OLD = '/images/team-lorna.jpg';
 export const LORNA_PHOTO = '/images/team/dr-lorna-gladwin.webp';
+/** Dr Ram Nathwani's headshot on his About card: the launch photo, and the one the practice sent on 18 Dec 2026. */
+export const RAM_PHOTO_OLD = '/images/team-ram.jpg';
+export const RAM_PHOTO = '/images/team/dr-ram-nathwani.webp';
 export type TeamAddition = {
   id: string;
   shortName: string;
@@ -64,7 +75,8 @@ export const ALIYA: TeamAddition = {
   bio: [
     'Aliya Bell completed her Bachelor of Oral Health (Therapy and Hygiene) at Charles Sturt University.',
     'With a passion for all aspects of dentistry, Aliya has a particular interest in promoting good oral health, paediatric dentistry and caring for patients with additional needs. She strives to create a welcoming and supportive environment where patients of all ages feel comfortable and at ease. Building trust through clear communication and a gentle, patient-centred approach is at the heart of her clinical care.',
-    'Aliya is a strong advocate for preventative dentistry and enjoys helping patients develop healthy habits to maintain their smiles for life. She is also passionate about continuing to expand her knowledge and skills through ongoing professional development to provide the best possible care.',
+    // v2.10.3: "a high standard of care" replaces "the best possible care", approved by Andrea on 18 Dec 2026
+    'Aliya is a strong advocate for preventative dentistry and enjoys helping patients develop healthy habits to maintain their smiles for life. She is also passionate about continuing to expand her knowledge and skills through ongoing professional development to provide a high standard of care.',
     "When she's not in the clinic, Aliya loves spending time with family and friends and enjoying the company of her beloved cats.",
   ],
   hidden: false,
@@ -84,12 +96,35 @@ export const ZOE: TeamAddition = {
   credentials: ['Bachelor of Dental Surgery with Merit, University of Bristol'],
   knowsAbout: [],
   ahpra: '', // from the AHPRA public register, when the client supplies it
-  bio: [], // held, see the note at the top of this file
+  bio: [
+    "Dr Zoe Smedley is delighted to be joining The Cronulla Dentists team and looking forward to getting to know the local community. Originally from the UK, Zoe recently made the move to Sydney and is excited to be starting a new chapter in Australia.",
+    "Zoe graduated from the University of Bristol in 2022 with a Bachelor of Dental Surgery with Merit. Since graduating, she has developed a broad range of clinical experience across both general practice and hospital dentistry, where she cared for patients with complex medical histories and a wide variety of oral health conditions.",
+    "Having worked across a number of different dental specialties, Zoe enjoys the variety that general dentistry brings and caring for patients of all ages. She has a particular interest in supporting anxious patients and helping children develop positive experiences of visiting the dentist from an early age. She believes that building trust and taking the time to understand each patient's individual needs is at the heart of good dentistry. Her approach is gentle, friendly and patient-focused, with an emphasis on making every visit as comfortable and relaxed as possible.",
+    "Zoe is passionate about continually developing her clinical skills and keeping up to date with advances in dentistry. Her varied hospital experience has given her an appreciation of the importance of looking at the bigger picture when it comes to patient care, and she enjoys taking a thoughtful and holistic approach to treatment. She hopes to help patients feel informed and confident in their dental decisions, whatever their stage of life or dental needs.",
+    "Outside of dentistry, Zoe enjoys keeping active and regularly visits the gym and Pilates classes. Having recently relocated to Australia, she is making the most of her new surroundings by exploring Sydney's beautiful beaches and discovering everything the local area has to offer. She also enjoys reading, baking and spending time with friends.",
+  ],
   hidden: false,
   order: 3,
 };
 
 export const TEAM_ADDITIONS: TeamAddition[] = [ZOE, ALIYA];
+
+/** The two bios as v2.10.2 left them in the Team collection, so v2.10.3 changes a bio only if nobody has since. */
+export const ALIYA_BIO_V2102 = ALIYA.bio.join('\n\n').replace('to provide a high standard of care.', 'to provide the best possible care.');
+export const ZOE_BIO_V2102 = '';
+
+/** True while this database's Team collection is as v2.10.2 left it, so the v2.10.3 update is still due. */
+export function teamWordingDue(team: { photoPath?: string | null }[]): boolean {
+  return team.some((t) => t.photoPath === RAM_PHOTO_OLD);
+}
+
+/** The bio v2.10.3 gives a record, or null when the record is not one it changes (or has been edited). */
+export function bioUpdate2103(t: { key?: string | null; bio?: string | null }): string | null {
+  const bio = t.bio || '';
+  if (t.key === 'zoe' && bio.trim() === ZOE_BIO_V2102) return ZOE.bio.join('\n\n');
+  if (t.key === 'aliya' && bio === ALIYA_BIO_V2102) return ALIYA.bio.join('\n\n');
+  return null;
+}
 
 /** True while this database's Team collection is as v2.9.2 left it, so the v2.10 team update is still due. */
 export function teamUpdateDue(team: { photoPath?: string | null }[]): boolean {

@@ -207,8 +207,9 @@ Point `PUBLISH_HOOK_URL` (Production) at the `main` hook if you have not already
   their photo to `public/images/team/`. The next production build creates their record in the dashboard's
   Team collection, once; after that the record is the source and the practice edits it in the dashboard
   (Team). To take someone off the site, tick "Hide from the website" on their record. v2.10.2 added
-  Dr Zoe Smedley the same way, with her bio held until the practice approves it for this site, and moved
-  Dr Lorna Gladwin's record to her new built-in headshot. The cards show
+  Dr Zoe Smedley the same way and moved Dr Lorna Gladwin's record to her new built-in headshot. v2.10.3
+  gave Dr Zoe her bio, changed one phrase in Aliya Bell's and moved Dr Ram Nathwani's record to his new
+  headshot, each only where the record was still as v2.10.2 left it. The cards show
   photo, name, role and the bio in full: there is no credentials line, Read more or profile page.
 - Conflicts found on the front door decal, not changed on the site, for the practice to confirm: it lists
   a third dentist, Dr Zoe Smedley, who is not on the website, and Friday 8am to 3pm (the site says 7am).

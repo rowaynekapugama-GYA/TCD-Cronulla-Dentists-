@@ -10,7 +10,7 @@
  * fallback; edit in the dashboard for the live site.
  */
 import overrides from './content/site-settings.json';
-import { LORNA_PHOTO, TEAM_ADDITIONS } from './lib/team-updates';
+import { LORNA_PHOTO, RAM_PHOTO, TEAM_ADDITIONS } from './lib/team-updates';
 
 export type SiteMode = 'pre-opening' | 'open';
 
@@ -114,7 +114,7 @@ const DEFAULTS = {
       givenName: 'Ram',
       familyName: 'Nathwani',
       title: 'Principal Dentist', // per the SEO strategy docs (Doc 03)
-      image: '/images/team-ram.jpg',
+      image: RAM_PHOTO, // new headshot from the practice, v2.10.3 (was /images/team-ram.jpg)
       /** Public profile linked from the Person schema on /about/ (SEO brief v1.1). */
       sameAs: 'https://www.linkedin.com/in/ram-nathwani-3601a627b/',
       // The three fields below are drawn from the approved /about/ bio copy.

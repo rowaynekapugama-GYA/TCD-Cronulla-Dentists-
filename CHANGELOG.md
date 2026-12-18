@@ -1,5 +1,37 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.3 - 18 Dec 2026: Dr Ram Nathwani's new headshot, Dr Zoe Smedley's bio, Aliya Bell's wording
+
+An update to the existing repo, on top of v2.10.2 (live). Andrea Massey, General Manager, answered GYA's
+questions on 18 Dec 2026.
+
+What changed
+- Dr Ram Nathwani's card on /about/ shows his new headshot (public/images/team/dr-ram-nathwani.webp,
+  400 x 400, cropped to the same framing as Dr Lorna's and Dr Zoe's, sRGB, no camera or location data).
+  Andrea sent the photo as his new one. His label and bio are unchanged.
+- Dr Zoe Smedley's card shows her bio: the five paragraphs Andrea sent on 17 Dec 2026, word for word,
+  except that the first sentence says she is joining "The Cronulla Dentists team" where the email said
+  "The Caringbah Dentists team". Andrea's answer to "use it as is, or send a Cronulla version?" was "yes
+  use Cronulla".
+- Aliya Bell's bio: "to provide the best possible care" is now "to provide a high standard of care", as
+  Andrea approved ("yes please change"). The rest of her bio is unchanged.
+- Nothing else changed. The schema is the same apart from the address of Dr Ram's photo. /dental-anxiety/
+  is not touched.
+
+Dashboard
+- The first production build makes these three changes in the Team collection, once (cms/contentFixes.ts,
+  applyTeamWording): Dr Zoe's bio only if it is still empty, Aliya's only if it is still exactly as
+  v2.10.2 left it, and Dr Ram's built-in photo. A bio the practice has edited in the dashboard is left as
+  it is, and a photo uploaded in the dashboard still wins over the built-in one.
+- A preview build does not write to the database. It shows all three changes from the repo.
+- Rollback: `push-cronulla-v2.10.3.sh rollback` publishes v2.10.2 again with a fix that puts the three
+  fields back as they were.
+
+Still open
+- The combined two-portrait photo at the top of /about/ still shows Dr Ram's and Dr Lorna's earlier
+  headshots. Both new headshots are now in, so it can be remade if the practice wants.
+- AHPRA register checks for Dr Zoe Smedley and Aliya Bell (Rowayne).
+
 ## 2.10.2 - 17 Dec 2026: Dr Lorna Gladwin's new headshot, and Dr Zoe Smedley on Meet the team
 
 An update to the existing repo, on top of v2.10.1. From Andrea Massey, General Manager: "add the updated

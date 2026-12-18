@@ -14,7 +14,7 @@ import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServiceP
 import { IMAGE_ALT } from '@/lib/image-alt';
 import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, TEAM_ADDITIONS, teamUpdateDue, type TeamAddition } from '@/lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue, type TeamAddition } from '@/lib/team-updates';
 
 type Row = { value: string };
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | string | null | undefined;
@@ -405,7 +405,13 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
   // to it), the team members those releases add are shown from the repo, and Dr Lorna's record shows
   // her new headshot. Once cms/contentFixes.ts has made the update, the records decide.
   const teamRows = [...team, ...missingAdditions(team).map(additionToDoc)].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-  const visible = teamRows.filter((t) => !t.hidden);
+  // v2.10.3: likewise, while this database is still as v2.10.2 left it, Dr Zoe's and Aliya's bios show as
+  // v2.10.3 has them (only where the bio is exactly as v2.10.2 left it) and Dr Ram's record shows his new
+  // headshot.
+  const wordingDue = teamWordingDue(team);
+  const visible = teamRows
+    .filter((t) => !t.hidden)
+    .map((t) => (wordingDue && bioUpdate2103(t) !== null ? { ...t, bio: bioUpdate2103(t) } : t));
   if (visible.length) {
     out.team = visible.map((t) =>
       clean({
@@ -415,7 +421,7 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
         givenName: t.givenName,
         familyName: t.familyName,
         title: t.title,
-        image: mediaUrl(t.photo) || (t.photoPath === LORNA_PHOTO_OLD ? LORNA_PHOTO : t.photoPath) || '/images/placeholder-team.jpg',
+        image: mediaUrl(t.photo) || builtInPhoto(t.photoPath) || '/images/placeholder-team.jpg',
         alumniOf: t.alumniOf || '',
         credentials: values(t.credentials),
         knowsAbout: values(t.knowsAbout),
@@ -426,6 +432,13 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
     );
   }
   return out;
+}
+
+/** A built-in team photo a later release replaced, shown as its replacement (see lib/team-updates.ts). */
+function builtInPhoto(photoPath?: string | null): string | undefined {
+  if (photoPath === LORNA_PHOTO_OLD) return LORNA_PHOTO;
+  if (photoPath === RAM_PHOTO_OLD) return RAM_PHOTO;
+  return photoPath || undefined;
 }
 
 /** The team members a release adds that this database has no Team record for (see lib/team-updates.ts). */
