@@ -14,7 +14,7 @@ import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServiceP
 import { IMAGE_ALT } from '@/lib/image-alt';
 import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, ZOE, bioUpdate2103, teamUpdateDue, teamWordingDue, zoeTitleDue, type TeamAddition } from '@/lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, ZOE, aboutWording, bioUpdate2103, teamUpdateDue, teamWordingDue, zoeTitleDue, type TeamAddition } from '@/lib/team-updates';
 
 type Row = { value: string };
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | string | null | undefined;
@@ -201,7 +201,17 @@ export function toDoc(page: Page): Record<string, unknown> {
   return clean(doc);
 }
 
+/**
+ * A page as the site shows it. v2.10.7: the About page's first section and meta description name Dr Zoe
+ * even while the database still holds the sentences as v2.10.6 had them (a preview build never writes to
+ * the database). cms/contentFixes.ts saves the new wording once, on the first production build.
+ */
 export function fromDoc(d: any): Page {
+  const page = pageFromDoc(d);
+  return d?.slug === 'about' ? aboutWording(page) : page;
+}
+
+function pageFromDoc(d: any): Page {
   const meta = clean({
     slug: d.slug,
     route: d.route || `/${d.slug}/`,

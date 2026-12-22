@@ -140,6 +140,38 @@ export function zoeTitleDue(t: { key?: string | null; title?: string | null; upd
   return Number.isNaN(saved) || saved < TITLE_CUTOFF;
 }
 
+/* ---- v2.10.7 (23 Dec 2026): Dr Zoe named in the About page's first section and meta description ---- */
+// Andrea Massey, replying to "the paragraph beside that photo still only mentions Dr Ram and Dr Lorna":
+// "yes please add Dr Zoe as well". No new wording was supplied, so the sentence gains her name, the title
+// she has on her card and a phrase from her own bio ("across both general practice and hospital
+// dentistry"). Nothing else in the paragraph changes.
+export const ABOUT_WORDING_V2107: [string, string][] = [
+  [
+    'The practice is led by Principal Dentist Dr Ram Nathwani, and Dr Lorna Gladwin joins him as Associate Dentist. Between them they bring more than twenty years of clinical experience, Dr Nathwani across Sydney and the Sutherland Shire and Dr Gladwin across hospitals and private practices in the United Kingdom and Sydney.',
+    'The practice is led by Principal Dentist Dr Ram Nathwani, and Dr Lorna Gladwin and Dr Zoe Smedley join him as Associate Dentists. Between them they bring more than twenty years of clinical experience, Dr Nathwani across Sydney and the Sutherland Shire, Dr Gladwin across hospitals and private practices in the United Kingdom and Sydney, and Dr Smedley across general practice and hospital dentistry.',
+  ],
+  [
+    'Meet Dr Ram Nathwani and Dr Lorna Gladwin at The Cronulla Dentists, 13 Cronulla Street. Gentle, unhurried care for the Sutherland Shire.',
+    'Meet Dr Ram Nathwani, Dr Lorna Gladwin and Dr Zoe Smedley at The Cronulla Dentists, 13 Cronulla Street. Gentle, unhurried care for the Sutherland Shire.',
+  ],
+];
+
+/**
+ * The About page's wording with Dr Zoe named: every string that still contains one of the two sentences
+ * exactly as v2.10.6 had it gets the new sentence. Wording the practice has rewritten does not match and
+ * is left alone. Keys in `skip` (ids, dates, slugs) are passed through untouched.
+ */
+export function aboutWording<T>(value: T, skip: Set<string> = new Set()): T {
+  if (typeof value === 'string') return ABOUT_WORDING_V2107.reduce((t, [from, to]) => t.split(from).join(to), value as string) as unknown as T;
+  if (Array.isArray(value)) return value.map((v) => aboutWording(v, skip)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = skip.has(k) ? v : aboutWording(v, skip);
+    return out as T;
+  }
+  return value;
+}
+
 /** True while this database's Team collection is as v2.9.2 left it, so the v2.10 team update is still due. */
 export function teamUpdateDue(team: { photoPath?: string | null }[]): boolean {
   return team.some((t) => t.photoPath === LORNA_PHOTO_OLD);

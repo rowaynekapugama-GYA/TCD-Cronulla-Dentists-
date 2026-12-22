@@ -1,5 +1,32 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.7 - 23 Dec 2026: About page, Dr Zoe named in the first section
+
+An update to the existing repo, on top of v2.10.6. Andrea Massey (General Manager), replying to "the
+paragraph beside that photo still only mentions Dr Ram and Dr Lorna": "yes please add Dr Zoe as well".
+No new wording was supplied, so the change uses only her name, the title on her card and a phrase from
+her own bio.
+
+What changed
+- /about/, first section, third paragraph. Before: "The practice is led by Principal Dentist Dr Ram
+  Nathwani, and Dr Lorna Gladwin joins him as Associate Dentist. Between them they bring more than twenty
+  years of clinical experience, Dr Nathwani across Sydney and the Sutherland Shire and Dr Gladwin across
+  hospitals and private practices in the United Kingdom and Sydney." After: "The practice is led by
+  Principal Dentist Dr Ram Nathwani, and Dr Lorna Gladwin and Dr Zoe Smedley join him as Associate
+  Dentists. Between them they bring more than twenty years of clinical experience, Dr Nathwani across
+  Sydney and the Sutherland Shire, Dr Gladwin across hospitals and private practices in the United Kingdom
+  and Sydney, and Dr Smedley across general practice and hospital dentistry."
+- /about/ meta description: "Meet Dr Ram Nathwani, Dr Lorna Gladwin and Dr Zoe Smedley at The Cronulla
+  Dentists, 13 Cronulla Street. Gentle, unhurried care for the Sutherland Shire." (it named Dr Ram and
+  Dr Lorna only; 152 characters).
+- Dashboard: the first production build saves both sentences in the About page, once, each only where it
+  is still exactly as before. Wording the practice has rewritten is left alone. A preview build changes
+  nothing in the dashboard and still shows the new wording.
+
+Not changed
+- The homepage sentence that names Dr Ram and Dr Lorna ("Inside, the practice has been fitted out ..."),
+  the section heading, every bio, /dental-anxiety/ and every other page.
+
 ## 2.10.6 - 22 Dec 2026: About page, Dr Zoe's title, support team photos, all three dentists in the photo
 
 An update to the existing repo, on top of v2.10.5. Andrea Massey (General Manager), 21 Dec 2026, confirmed

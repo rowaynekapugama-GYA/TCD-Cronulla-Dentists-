@@ -88,13 +88,18 @@
  * 22 Dec 2026, so a title the practice sets in the dashboard later is left alone. Not on a preview build;
  * a preview shows it from cms/sync.ts. A rollback of v2.10.6 leaves this one field as it is: the practice
  * can change it under Team in the dashboard.
+ *
+ * 23 Dec 2026 (v2.10.7): applyAboutZoe() names Dr Zoe Smedley in the About page's first section and in its
+ * meta description, once: each sentence changes only where it is still exactly as v2.10.6 had it, so
+ * wording the practice has rewritten is left alone. Not on a preview build; a preview shows it from
+ * cms/sync.ts. A rollback leaves the two sentences as they are: they can be edited under Pages > About.
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
 import { additionToDoc, missingAdditions } from './sync';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue, ZOE, ZOE_TITLE_V2102, zoeTitleDue } from '../lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue, ZOE, ZOE_TITLE_V2102, zoeTitleDue, aboutWording } from '../lib/team-updates';
 import { DENTISTS_PHOTO, RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
@@ -531,6 +536,24 @@ async function applyZoeTitle(payload: Payload, context: Record<string, unknown>)
   return changed;
 }
 
+/* ---- 23 Dec 2026 (v2.10.7): Dr Zoe named in the About page's first section and meta description ---- */
+
+async function applyAboutZoe(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const found = await payload.find({ collection: 'pages', where: { slug: { equals: 'about' } }, limit: 1, depth: 0, overrideAccess: true });
+  const doc = found.docs[0] as any;
+  if (!doc) return 0;
+  const patch: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (SKIP_KEYS.has(k)) continue;
+    const r = aboutWording(v, SKIP_KEYS);
+    if (JSON.stringify(r) !== JSON.stringify(v)) patch[k] = r;
+  }
+  if (!Object.keys(patch).length) return 0;
+  await payload.update({ collection: 'pages', id: doc.id, data: { ...patch, _status: 'published' } as any, depth: 0, overrideAccess: true, context });
+  console.log(`[content-fixes] About page: Dr Zoe Smedley named beside Dr Ram and Dr Lorna (${Object.keys(patch).join(', ')}) (v2.10.7)`);
+  return 1;
+}
+
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
 const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
 
@@ -627,6 +650,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
     changed += await applyTeamUpdate(payload, context);
     changed += await applyTeamWording(payload, context);
     changed += await applyZoeTitle(payload, context);
+    changed += await applyAboutZoe(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;
