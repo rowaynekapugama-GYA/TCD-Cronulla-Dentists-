@@ -82,13 +82,19 @@
  * Dr Ram's record at his new built-in photo. A bio the practice has edited is left alone. Not on a preview
  * build. To undo: `push-cronulla-v2.10.3.sh rollback` publishes v2.10.2 with a fix that puts the three
  * fields back.
+ *
+ * 22 Dec 2026 (v2.10.6): applyZoeTitle() changes Dr Zoe Smedley's title from Dentist to Associate Dentist,
+ * the same as Dr Lorna's, once: only while her record still says Dentist and was last saved before
+ * 22 Dec 2026, so a title the practice sets in the dashboard later is left alone. Not on a preview build;
+ * a preview shows it from cms/sync.ts. A rollback of v2.10.6 leaves this one field as it is: the practice
+ * can change it under Team in the dashboard.
  */
 import type { Payload } from 'payload';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APE_OLD_SLUG, APE_ROUTE, APE_SLUG } from '../lib/ape';
 import { additionToDoc, missingAdditions } from './sync';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue } from '../lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue, ZOE, ZOE_TITLE_V2102, zoeTitleDue } from '../lib/team-updates';
 import { DENTISTS_PHOTO, RESTORED_ALT, SHOOT_ALT, SHOOT_TO_STOCK, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO } from '../lib/shoot-photos';
 
 type Rule = [RegExp, string];
@@ -508,6 +514,23 @@ async function applyTeamWording(payload: Payload, context: Record<string, unknow
   return changed;
 }
 
+/* ---- 22 Dec 2026 (v2.10.6): Dr Zoe's title the same as Dr Lorna's ---- */
+
+async function applyZoeTitle(payload: Payload, context: Record<string, unknown>): Promise<number> {
+  const team = (await payload.find({ collection: 'team', limit: 100, depth: 0, overrideAccess: true })).docs as any[];
+  let changed = 0;
+  for (const t of team) {
+    if (!zoeTitleDue(t)) {
+      if (t.key === 'zoe' && t.title === ZOE_TITLE_V2102) console.log(`[content-fixes] ${t.fullName}: title "${t.title}" saved in the dashboard after 21 Dec 2026, left as it is`);
+      continue;
+    }
+    await payload.update({ collection: 'team', id: t.id, data: { title: ZOE.title } as any, depth: 0, overrideAccess: true, context });
+    console.log(`[content-fixes] ${t.fullName}: title "${t.title}" changed to "${ZOE.title}" (v2.10.6)`);
+    changed++;
+  }
+  return changed;
+}
+
 /** File name prefix of the shoot photos in the Media library; also how a later build knows they are there. */
 const SHOOT_MEDIA_PREFIX = 'tcd-practice-';
 
@@ -603,6 +626,7 @@ export async function applyContentFixes(payload: Payload): Promise<void> {
     changed += await applyHomeTeamPhoto(payload, context);
     changed += await applyTeamUpdate(payload, context);
     changed += await applyTeamWording(payload, context);
+    changed += await applyZoeTitle(payload, context);
     changed += await seedShootMedia(payload, context).catch((e) => {
       console.warn(`[content-fixes] Media library step skipped: ${(e as Error).message}`);
       return 0;

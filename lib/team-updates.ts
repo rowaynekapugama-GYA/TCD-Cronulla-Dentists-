@@ -13,7 +13,7 @@
  * v2.10.1 (16 Dec 2026): Aliya Bell, Oral Health Therapist. Name, role and bio are Andrea Massey's
  * (General Manager), email of 16 Dec 2026. The bio is the practice's own wording, word for word.
  *
- * v2.10.2 (17 Dec 2026): Dr Zoe Smedley, Dentist. Andrea asked for her on 16 Dec ("add Zoe") and gave
+ * v2.10.2 (17 Dec 2026): Dr Zoe Smedley, Dentist (Associate Dentist since v2.10.6). Andrea asked for her on 16 Dec ("add Zoe") and gave
  * her full name and degree on 17 Dec. Her bio is held: the one Andrea sent was written for The Caringbah
  * Dentists and says so in its first sentence, so the card shows photo, name and role until Andrea sends
  * a Cronulla version or approves that one. To publish it, paste it into her Team record in the dashboard
@@ -89,7 +89,7 @@ export const ZOE: TeamAddition = {
   fullName: 'Dr Zoe Smedley',
   givenName: 'Zoe',
   familyName: 'Smedley',
-  title: 'Dentist', // as Andrea listed her; not "Associate" or "General" unless the practice says so
+  title: 'Associate Dentist', // v2.10.6: the same wording as Dr Lorna's card (Andrea Massey, 21 Dec 2026)
   image: '/images/team/dr-zoe-smedley.webp',
   sameAs: '',
   alumniOf: 'University of Bristol',
@@ -124,6 +124,20 @@ export function bioUpdate2103(t: { key?: string | null; bio?: string | null }): 
   if (t.key === 'zoe' && bio.trim() === ZOE_BIO_V2102) return ZOE.bio.join('\n\n');
   if (t.key === 'aliya' && bio === ALIYA_BIO_V2102) return ALIYA.bio.join('\n\n');
   return null;
+}
+
+/* ---- v2.10.6 (22 Dec 2026): Dr Zoe's title the same as Dr Lorna's ---- */
+// Andrea Massey, 21 Dec 2026: "under Lorna it says associate dentists and Zoe just says dentists, can they
+// please have the same wording". Dr Lorna's title stays as it is; Dr Zoe's becomes Associate Dentist.
+export const ZOE_TITLE_V2102 = 'Dentist';
+/** Records last saved before this release was written. A record saved in the dashboard after it is the practice's. */
+const TITLE_CUTOFF = Date.parse('2026-12-21T13:00:00Z'); // 22 Dec 2026, midnight in Sydney
+
+/** True when Dr Zoe's record still has the title v2.10.2 gave it and nobody has saved the record since. */
+export function zoeTitleDue(t: { key?: string | null; title?: string | null; updatedAt?: string | null }): boolean {
+  if (t.key !== 'zoe' || t.title !== ZOE_TITLE_V2102) return false;
+  const saved = t.updatedAt ? Date.parse(t.updatedAt) : NaN;
+  return Number.isNaN(saved) || saved < TITLE_CUTOFF;
 }
 
 /** True while this database's Team collection is as v2.9.2 left it, so the v2.10 team update is still due. */

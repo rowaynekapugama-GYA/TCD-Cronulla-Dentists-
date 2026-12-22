@@ -1,5 +1,33 @@
 # Changelog: The Cronulla Dentists website
 
+## 2.10.6 - 22 Dec 2026: About page, Dr Zoe's title, support team photos, all three dentists in the photo
+
+An update to the existing repo, on top of v2.10.5. Andrea Massey (General Manager), 21 Dec 2026, confirmed
+by Rowayne the same day as changes for The Cronulla Dentists (not Caringbah).
+
+What changed
+- Meet the team: Dr Zoe Smedley's title is Associate Dentist, the same wording as Dr Lorna Gladwin's
+  (it was Dentist). It shows on her card, in her photo's alt text and as jobTitle in her Person schema.
+  Dr Lorna's title is unchanged. Dashboard: the first production build changes the title in Dr Zoe's
+  Team record, once, only if it still says Dentist and the record was last saved before 22 Dec 2026.
+  A preview build changes nothing in the dashboard and still shows the new title.
+- Our support team: the eight photos are cut again from the original photos so there is less space above
+  each person's head (the top of the head now sits about 8% from the top of the tile, the same for
+  everyone) and the faces are centred. The bottom edge stays where it was, so the Caringbah logo on the
+  uniforms stays out of frame. Same file names, 400 x 400 WebP, sRGB, no camera or location data. Tile
+  size, rounded corners, roles and names are unchanged.
+- About page, the photo beside the first section: Dr Zoe Smedley added beside Dr Ram Nathwani and Dr Lorna
+  Gladwin, the same framing for all three. public/images/dentists.jpg is now 1600 x 1200 (the frame on the
+  page is 4:3), three portraits with narrow white gaps. The caption reads "Dr Ram Nathwani, Dr Lorna
+  Gladwin & Dr Zoe Smedley" and the alt text names all three. A photo slot still holding the earlier
+  built-in alt text shows the new photo and alt text (cms/sync.ts); an uploaded photo would still win.
+
+Not changed
+- The paragraph about Dr Ram and Dr Lorna in the first section of /about/, and the About page's meta
+  description, both of which name only the two of them (no wording was supplied for Dr Zoe).
+- Every bio, the card layout and Read more, /dental-anxiety/, The Caringbah Dentists site and every other
+  page.
+
 ## 2.10.5 - 18 Dec 2026: Dr Ram and Dr Lorna's new photos in the About page header photo
 
 An update to the existing repo, on top of v2.10.4. Rowayne, 18 Dec 2026: "Kindly use this for Dr. Ram and

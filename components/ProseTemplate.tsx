@@ -82,7 +82,7 @@ function AboutPage({ page, crumbs }: { page: ProsePage; crumbs: { name: string; 
           <div className="photo reveal">
             <Image src={page.dentistsImage?.src || '/images/dentists.jpg'} alt={page.dentistsImage?.alt ?? imageAlt('/images/dentists.jpg')} fill sizes="(max-width: 980px) 100vw, 45vw" style={{ objectFit: 'cover' }} />
             <div className="photo-caption">
-              <span className="photo-caption-label">Dr Ram Nathwani &amp; Dr Lorna Gladwin</span>
+              <span className="photo-caption-label">Dr Ram Nathwani, Dr Lorna Gladwin &amp; Dr Zoe Smedley</span>
               <span className="photo-caption-sub">{isOpen() ? 'Now open on Cronulla Street' : `Opening ${SITE_CONFIG.openingDateLabel}`}</span>
             </div>
           </div>

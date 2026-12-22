@@ -17,8 +17,8 @@ export const IMAGE_ALT: Record<string, string> = {
   // The Anxious Patient Experience page tile: APE's armchair photo and the APE site's alt text (v2.6.2).
   '/images/tiles/dental-anxiety.jpg': 'A soft cream armchair beside a small wooden table with a white vase of olive branches and a lit candle, in warm afternoon light',
 
-  // The dentists' portraits: home page, About page and the About menu card
-  '/images/dentists.jpg': 'Dr Ram Nathwani and Dr Lorna Gladwin',
+  // The dentists' portraits on the About page: Dr Zoe added beside Dr Ram and Dr Lorna in v2.10.6
+  '/images/dentists.jpg': 'Dr Ram Nathwani, Dr Lorna Gladwin and Dr Zoe Smedley',
 };
 
 /** Alt text for an image path, or `fallback` when the brief has no wording for it. */

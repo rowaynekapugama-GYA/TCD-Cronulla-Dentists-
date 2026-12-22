@@ -14,7 +14,7 @@ import type { Card, HomePage, Node, Page, PageMeta, ProsePage, Section, ServiceP
 import { IMAGE_ALT } from '@/lib/image-alt';
 import { HERO_PHOTO, SHOOT_TO_STOCK, STREET_FRONT_PHOTO, STOCK_TO_SHOOT, TEAM_FRONT_DOOR_PHOTO, tilePhoto } from '@/lib/shoot-photos';
 import { sanitiseHtml } from '@/lib/sanitise';
-import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, bioUpdate2103, teamUpdateDue, teamWordingDue, type TeamAddition } from '@/lib/team-updates';
+import { LORNA_PHOTO, LORNA_PHOTO_OLD, RAM_PHOTO, RAM_PHOTO_OLD, TEAM_ADDITIONS, ZOE, bioUpdate2103, teamUpdateDue, teamWordingDue, zoeTitleDue, type TeamAddition } from '@/lib/team-updates';
 
 type Row = { value: string };
 type Media = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | string | null | undefined;
@@ -304,10 +304,18 @@ function overrideImage(d: ImageDoc): { src: string; alt: string } | undefined {
   if (!d.alt || !d.path) return undefined;
   if (STOCK_TO_SHOOT[d.path]) return undefined; // a retired stock photo: the template's own (new) photo applies
   const builtIn = IMAGE_ALT[d.path] ?? BUILT_IN_ALT[d.path];
-  return d.alt === builtIn ? undefined : img;
+  return d.alt === builtIn || EARLIER_BUILT_IN_ALT[d.path] === d.alt ? undefined : img;
 }
 /** Built-in alts for photos the templates hard-code but the brief's alt map does not cover. */
 const BUILT_IN_ALT: Record<string, string> = {};
+/**
+ * Built-in alt text a later release changed. A slot that still holds it was never edited in the dashboard,
+ * so the template's own photo and new alt text apply. v2.10.6: the About page photo of the dentists now
+ * shows Dr Zoe too, and the alt text the slot was saved with names only Dr Ram and Dr Lorna.
+ */
+const EARLIER_BUILT_IN_ALT: Record<string, string> = {
+  '/images/dentists.jpg': 'Dr Ram Nathwani and Dr Lorna Gladwin',
+};
 
 // ---------------------------------------------------------------- site settings
 export function settingsToDoc(cfg: any): Record<string, unknown> {
@@ -411,7 +419,10 @@ export function settingsFromDoc(d: any, team: any[]): Record<string, unknown> {
   const wordingDue = teamWordingDue(team);
   const visible = teamRows
     .filter((t) => !t.hidden)
-    .map((t) => (wordingDue && bioUpdate2103(t) !== null ? { ...t, bio: bioUpdate2103(t) } : t));
+    .map((t) => (wordingDue && bioUpdate2103(t) !== null ? { ...t, bio: bioUpdate2103(t) } : t))
+    // v2.10.6: Dr Zoe's title shows as Associate Dentist while her record is still as v2.10.2 left it, so a
+    // preview build (which never writes to the database) shows it too. cms/contentFixes.ts saves it once.
+    .map((t) => (zoeTitleDue(t) ? { ...t, title: ZOE.title } : t));
   if (visible.length) {
     out.team = visible.map((t) =>
       clean({
